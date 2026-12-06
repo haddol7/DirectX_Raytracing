@@ -21,14 +21,25 @@ float2 TriangleUV(uint3 ids, float3 barycentrics)
         + asfloat(vertices.Load2(ids.z * 32 + 12)) * barycentrics.z;
 }
 
-SurfaceMaterial TriangleMaterial(MeshData mesh, uint triangleIndex)
+uint TriangleMaterialIndex(MeshData mesh, uint triangleIndex)
 {
-    return materials[triangleMaterials[mesh.triangleOffset + triangleIndex]];
+    return triangleMaterials[mesh.triangleOffset + triangleIndex];
 }
 
 float4 MaterialColor(SurfaceMaterial material, float2 uv)
 {
-    // Base reflectance only. Texture loading is added at the next checkpoint.
-    return float4(material.albedo.rgb, 1);
+    if (material.parameters.x < 0) return float4(material.albedo.rgb, 1);
+    // SRGB resource view decodes RGB to Linear automatically; Alpha remains linear.
+    return AlbedoMaps.SampleLevel(MaterialSampler, float3(uv, material.parameters.x), 0)
+        * float4(material.albedo.rgb, 1);
 }
 
+bool AlphaRejected(Attributes attrib)
+{
+    MeshData mesh = CurrentMesh();
+    SurfaceMaterial material = materials[TriangleMaterialIndex(mesh, PrimitiveIndex())];
+    if (material.parameters.y <= 0) return false;
+    float3 b = float3(1 - attrib.uv.x - attrib.uv.y, attrib.uv);
+    float2 uv = TriangleUV(TriangleIndices(mesh, PrimitiveIndex()), b);
+    return MaterialColor(material, uv).a < material.parameters.y;
+}

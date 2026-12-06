@@ -30,10 +30,11 @@
 struct HitInfo
 {
     float4 AlbedoAndHitT;
-    float4 Emission;
+    float3 Emission;
+    uint SphereLightIndex;
 
-	// w : 0 - miss, 1 - hit
-	float4 NormalAndHit;
+    float3 Normal;
+    uint MaterialIndex;
 };
 
 struct SurfaceMaterial
@@ -41,6 +42,8 @@ struct SurfaceMaterial
     float4 albedo;
     float4 emission;
     float4 parameters;
+    float4 conductorEta;
+    float4 conductorK;
 };
 
 struct Attributes 
@@ -102,6 +105,30 @@ struct MeshData { uint vertexOffset, indexOffset, indexCount, vertexCount; uint 
 struct InstanceData { uint meshIndex; float orientation; uint2 padding; };
 StructuredBuffer<MeshData> meshData : register(t5);
 StructuredBuffer<InstanceData> instanceData : register(t6);
+Texture2DArray<float4> AlbedoMaps : register(t7);
+Texture2D<float4> EnvironmentMap : register(t8);
+StructuredBuffer<float> EnvironmentCDF : register(t9);
+SamplerState MaterialSampler : register(s0);
+SamplerState EnvironmentSampler : register(s1);
+struct SphereLightData
+{
+    float3 center;
+    float radius;
+    float3 radiance;
+    float padding;
+};
+
+cbuffer SceneCB : register(b3)
+{
+    uint environmentWidth, environmentHeight;
+    float environmentIntegral, environmentScale;
+    float3 spotPosition; float spotCutoff;
+    float3 spotDirection; float spotBeam;
+    float3 spotIntensity; float scenePadding;
+    uint sphereLightCount;
+    uint3 lightPadding;
+    SphereLightData sphereLights[3];
+};
 HitInfo MakeEmptyHit()
 {
     HitInfo result = (HitInfo)0;

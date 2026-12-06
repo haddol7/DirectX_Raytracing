@@ -815,7 +815,10 @@ void Create_Bottom_Level_AS(D3D12Global &d3d, DXRGlobal &dxr, D3D12Resources &re
 	geometryDesc.Triangles.IndexFormat = resources.indexBufferView.Format;
 	geometryDesc.Triangles.IndexCount = mesh.indexCount;
 	geometryDesc.Triangles.Transform3x4 = 0;
-	geometryDesc.Flags = D3D12_RAYTRACING_GEOMETRY_FLAG_OPAQUE;
+	bool alphaTest = false;
+    for (uint32_t t = 0; t < mesh.indexCount / 3; ++t)
+        alphaTest |= model.materials[model.triangleMaterials[mesh.triangleOffset + t]].parameters.y > 0;
+    geometryDesc.Flags = alphaTest ? D3D12_RAYTRACING_GEOMETRY_FLAG_NONE : D3D12_RAYTRACING_GEOMETRY_FLAG_OPAQUE;
 	
 	D3D12_RAYTRACING_ACCELERATION_STRUCTURE_BUILD_FLAGS buildFlags = D3D12_RAYTRACING_ACCELERATION_STRUCTURE_BUILD_FLAG_PREFER_FAST_TRACE;
 
@@ -952,7 +955,7 @@ void Create_RayGen_Program(D3D12Global &d3d, DXRGlobal &dxr, D3D12ShaderCompiler
 	D3D12_DESCRIPTOR_RANGE ranges[3];
 
 	ranges[0].BaseShaderRegister = 0;
-	ranges[0].NumDescriptors = 3;
+	ranges[0].NumDescriptors = 4;
 	ranges[0].RegisterSpace = 0;
 	ranges[0].RangeType = D3D12_DESCRIPTOR_RANGE_TYPE_CBV;
 	ranges[0].OffsetInDescriptorsFromTableStart = 0;
@@ -961,13 +964,13 @@ void Create_RayGen_Program(D3D12Global &d3d, DXRGlobal &dxr, D3D12ShaderCompiler
 	ranges[1].NumDescriptors = 3;
 	ranges[1].RegisterSpace = 0;
 	ranges[1].RangeType = D3D12_DESCRIPTOR_RANGE_TYPE_UAV;
-	ranges[1].OffsetInDescriptorsFromTableStart = 3;
+	ranges[1].OffsetInDescriptorsFromTableStart = 4;
 
 	ranges[2].BaseShaderRegister = 0;
-	ranges[2].NumDescriptors = 7;
+	ranges[2].NumDescriptors = 10;
 	ranges[2].RegisterSpace = 0;
 	ranges[2].RangeType = D3D12_DESCRIPTOR_RANGE_TYPE_SRV;
-	ranges[2].OffsetInDescriptorsFromTableStart = 6;
+	ranges[2].OffsetInDescriptorsFromTableStart = 7;
 
 	D3D12_ROOT_PARAMETER param0 = {};
 	param0.ParameterType = D3D12_ROOT_PARAMETER_TYPE_DESCRIPTOR_TABLE;
@@ -982,7 +985,18 @@ void Create_RayGen_Program(D3D12Global &d3d, DXRGlobal &dxr, D3D12ShaderCompiler
 	rootDesc.pParameters = rootParams;
 	rootDesc.Flags = D3D12_ROOT_SIGNATURE_FLAG_LOCAL_ROOT_SIGNATURE;
 
-	// Create the root signature
+	D3D12_STATIC_SAMPLER_DESC samplers[2] = {};
+    for (UINT i = 0; i < 2; ++i)
+    {
+        samplers[i].Filter = D3D12_FILTER_MIN_MAG_MIP_LINEAR;
+        samplers[i].AddressU = samplers[i].AddressW = D3D12_TEXTURE_ADDRESS_MODE_WRAP;
+        samplers[i].AddressV = i == 0 ? D3D12_TEXTURE_ADDRESS_MODE_WRAP : D3D12_TEXTURE_ADDRESS_MODE_CLAMP;
+        samplers[i].ShaderRegister = i; samplers[i].ShaderVisibility = D3D12_SHADER_VISIBILITY_ALL;
+        samplers[i].ComparisonFunc = D3D12_COMPARISON_FUNC_ALWAYS;
+        samplers[i].MaxLOD = D3D12_FLOAT32_MAX;
+    }
+    rootDesc.NumStaticSamplers = 2; rootDesc.pStaticSamplers = samplers;
+    // Create the root signature
     dxr.rgs.pRootSignature = D3D12::Create_Root_Signature(d3d, rootDesc);
 #if NAME_D3D_RESOURCES
 	dxr.rgs.pRootSignature->SetName(L"DXR RGS Root Signature");
@@ -1026,7 +1040,7 @@ void Create_Pipeline_State_Object(D3D12Global &d3d, DXRGlobal &dxr)
 	// 1 for Pipeline Config	
 	UINT index = 0;
 	vector<D3D12_STATE_SUBOBJECT> subobjects;
-	subobjects.resize(10);
+	subobjects.resize(11);
 	
 	// Add state subobject for the RGS
 	D3D12_EXPORT_DESC rgsExportDesc = {};
@@ -1066,16 +1080,16 @@ void Create_Pipeline_State_Object(D3D12Global &d3d, DXRGlobal &dxr)
 	subobjects[index++] = ms;
 
 	// Add state subobject for the Closest Hit shader
-	D3D12_EXPORT_DESC chsExportDesc[1] = {};
+	D3D12_EXPORT_DESC chsExportDesc[3] = {};
 	chsExportDesc[0].Name = L"ClosestHit_76";
-    
+    chsExportDesc[1].Name = L"AlphaTest"; chsExportDesc[2].Name = L"ShadowAlphaTest";
 	chsExportDesc[0].ExportToRename = L"ClosestHit";
 	
 
 	D3D12_DXIL_LIBRARY_DESC	chsLibDesc = {};
 	chsLibDesc.DXILLibrary.BytecodeLength = dxr.hit.chs.blob->GetBufferSize();
 	chsLibDesc.DXILLibrary.pShaderBytecode = dxr.hit.chs.blob->GetBufferPointer();
-	chsLibDesc.NumExports = 1;
+	chsLibDesc.NumExports = 3;
 	chsLibDesc.pExports = chsExportDesc;
 
 	D3D12_STATE_SUBOBJECT chs = {};
@@ -1088,16 +1102,22 @@ void Create_Pipeline_State_Object(D3D12Global &d3d, DXRGlobal &dxr)
 	D3D12_HIT_GROUP_DESC hitGroupDesc = {};
 	hitGroupDesc.ClosestHitShaderImport = L"ClosestHit_76";
 	hitGroupDesc.HitGroupExport = L"HitGroup";
-    
+    hitGroupDesc.AnyHitShaderImport = L"AlphaTest";
 
 	D3D12_STATE_SUBOBJECT hitGroup = {};
 	hitGroup.Type = D3D12_STATE_SUBOBJECT_TYPE_HIT_GROUP;
 	hitGroup.pDesc = &hitGroupDesc;
 
 	subobjects[index++] = hitGroup;
-// Add a state subobject for the shader payload configuration
+    D3D12_HIT_GROUP_DESC shadowGroup = {};
+    shadowGroup.HitGroupExport = L"ShadowHitGroup";
+    shadowGroup.AnyHitShaderImport = L"ShadowAlphaTest";
+    subobjects[index].Type = D3D12_STATE_SUBOBJECT_TYPE_HIT_GROUP;
+    subobjects[index++].pDesc = &shadowGroup;
+
+	// Add a state subobject for the shader payload configuration
 	D3D12_RAYTRACING_SHADER_CONFIG shaderDesc = {};
-	shaderDesc.MaxPayloadSizeInBytes = 3 * sizeof(XMFLOAT4);	// Albedo/HitT + Normal/hit + Emission -> 48 bytes
+	shaderDesc.MaxPayloadSizeInBytes = 3 * sizeof(XMFLOAT4);	// Albedo/HitT + Emission/light ID + Normal/material ID
 	shaderDesc.MaxAttributeSizeInBytes = D3D12_RAYTRACING_MAX_ATTRIBUTE_SIZE_IN_BYTES;
 
 	D3D12_STATE_SUBOBJECT shaderConfigObject = {};
@@ -1107,7 +1127,7 @@ void Create_Pipeline_State_Object(D3D12Global &d3d, DXRGlobal &dxr)
 	subobjects[index++] = shaderConfigObject;
 
 	// Create a list of the shader export names that use the payload
-	const WCHAR* shaderExports[] = { L"RayGen_12", L"Miss_5", L"ShadowMiss", L"HitGroup" };
+	const WCHAR* shaderExports[] = { L"RayGen_12", L"Miss_5", L"ShadowMiss", L"HitGroup", L"ShadowHitGroup" };
 
 	// Add a state subobject for the association between shaders and the payload
 	D3D12_SUBOBJECT_TO_EXPORTS_ASSOCIATION shaderPayloadAssociation = {};
@@ -1129,7 +1149,7 @@ void Create_Pipeline_State_Object(D3D12Global &d3d, DXRGlobal &dxr)
 	subobjects[index++] = rayGenRootSigObject;
 
 	// Create a list of the shader export names that use the root signature
-	const WCHAR* rootSigExports[] = { L"RayGen_12", L"HitGroup", L"Miss_5", L"ShadowMiss" };
+	const WCHAR* rootSigExports[] = { L"RayGen_12", L"HitGroup", L"ShadowHitGroup", L"Miss_5", L"ShadowMiss" };
 
 	// Add a state subobject for the association between the RayGen shader and the local root signature
 	D3D12_SUBOBJECT_TO_EXPORTS_ASSOCIATION rayGenShaderRootSigAssociation = {};
@@ -1203,7 +1223,7 @@ void Create_Shader_Table(D3D12Global &d3d, DXRGlobal &dxr, D3D12Resources &resou
 	dxr.shaderTableRecordSize += 8;							// CBV/SRV/UAV descriptor table
 	dxr.shaderTableRecordSize = ALIGN(D3D12_RAYTRACING_SHADER_RECORD_BYTE_ALIGNMENT, dxr.shaderTableRecordSize);
 
-	shaderTableSize = (dxr.shaderTableRecordSize * 4);		// RayGen, radiance Miss, ShadowMiss, HitGroup
+	shaderTableSize = (dxr.shaderTableRecordSize * 5);		// RayGen, radiance Miss, ShadowMiss, HitGroup
 	shaderTableSize = ALIGN(D3D12_RAYTRACING_SHADER_TABLE_BYTE_ALIGNMENT, shaderTableSize);
 
 	// Create the shader table buffer
@@ -1241,7 +1261,10 @@ void Create_Shader_Table(D3D12Global &d3d, DXRGlobal &dxr, D3D12Resources &resou
 	// Set the root parameter data. Point to start of descriptor heap.
 	*reinterpret_cast<D3D12_GPU_DESCRIPTOR_HANDLE*>(pData + shaderIdSize) = resources.descriptorHeap->GetGPUDescriptorHandleForHeapStart();
 
-	// Unmap
+	pData += dxr.shaderTableRecordSize;
+    memcpy(pData, dxr.rtpsoInfo->GetShaderIdentifier(L"ShadowHitGroup"), shaderIdSize);
+    *reinterpret_cast<D3D12_GPU_DESCRIPTOR_HANDLE*>(pData + shaderIdSize) = resources.descriptorHeap->GetGPUDescriptorHandleForHeapStart();
+    // Unmap
     dxr.shaderTable->Unmap(0, nullptr);
 }
 
@@ -1263,7 +1286,7 @@ void Create_Descriptor_Heaps(D3D12Global &d3d, DXRGlobal &dxr, D3D12Resources &r
 	// 1 SRV for the texture -> Albedo / Emission
 	// 1 SRV for triange material indices
 	D3D12_DESCRIPTOR_HEAP_DESC desc = {};
-	desc.NumDescriptors = 13;
+	desc.NumDescriptors = 17;
 	desc.Type = D3D12_DESCRIPTOR_HEAP_TYPE_CBV_SRV_UAV;
 	desc.Flags = D3D12_DESCRIPTOR_HEAP_FLAG_SHADER_VISIBLE;
 
@@ -1298,7 +1321,12 @@ void Create_Descriptor_Heaps(D3D12Global &d3d, DXRGlobal &dxr, D3D12Resources &r
     handle.ptr += handleIncrement;
     d3d.device->CreateConstantBufferView(&cbvDesc, handle);
 
-	// Create the DXR output buffer UAV
+	// b3: environment and spotlight parameters.
+    cbvDesc.SizeInBytes = ALIGN(D3D12_CONSTANT_BUFFER_DATA_PLACEMENT_ALIGNMENT, sizeof(SceneConstants));
+    cbvDesc.BufferLocation = resources.sceneCB->GetGPUVirtualAddress();
+    handle.ptr += handleIncrement;
+    d3d.device->CreateConstantBufferView(&cbvDesc, handle);
+    // Create the DXR output buffer UAV
 	D3D12_UNORDERED_ACCESS_VIEW_DESC uavDesc = {};
 	uavDesc.ViewDimension = D3D12_UAV_DIMENSION_TEXTURE2D;
 
@@ -1368,7 +1396,19 @@ void Create_Descriptor_Heaps(D3D12Global &d3d, DXRGlobal &dxr, D3D12Resources &r
     materialDesc.Buffer.NumElements = static_cast<UINT>(model.instances.size());
     materialDesc.Buffer.StructureByteStride = sizeof(InstanceData); handle.ptr += handleIncrement;
     d3d.device->CreateShaderResourceView(resources.instanceData, &materialDesc, handle);
-
+    D3D12_SHADER_RESOURCE_VIEW_DESC image = {};
+    image.Shader4ComponentMapping = D3D12_DEFAULT_SHADER_4_COMPONENT_MAPPING;
+    image.Format = DXGI_FORMAT_R8G8B8A8_UNORM_SRGB;
+    image.ViewDimension = D3D12_SRV_DIMENSION_TEXTURE2DARRAY;
+    image.Texture2DArray.MipLevels = 1; image.Texture2DArray.ArraySize = model.textureLayers;
+    handle.ptr += handleIncrement; d3d.device->CreateShaderResourceView(resources.albedoMaps, &image, handle);
+    image = {}; image.Shader4ComponentMapping = D3D12_DEFAULT_SHADER_4_COMPONENT_MAPPING;
+    image.Format = DXGI_FORMAT_R32G32B32A32_FLOAT; image.ViewDimension = D3D12_SRV_DIMENSION_TEXTURE2D;
+    image.Texture2D.MipLevels = 1;
+    handle.ptr += handleIncrement; d3d.device->CreateShaderResourceView(resources.environmentMap, &image, handle);
+    materialDesc.Buffer.NumElements = static_cast<UINT>(model.environmentCdf.size());
+    materialDesc.Buffer.StructureByteStride = sizeof(float); handle.ptr += handleIncrement;
+    d3d.device->CreateShaderResourceView(resources.environmentCdf, &materialDesc, handle);
 }
 
 /**
@@ -1449,7 +1489,7 @@ void Build_Command_List(D3D12Global &d3d, DXRGlobal &dxr, D3D12Resources &resour
 	desc.MissShaderTable.StrideInBytes = dxr.shaderTableRecordSize;
 
 	desc.HitGroupTable.StartAddress = dxr.shaderTable->GetGPUVirtualAddress() + (dxr.shaderTableRecordSize * 3);
-	desc.HitGroupTable.SizeInBytes = dxr.shaderTableRecordSize;			// Only a single Hit program entry
+	desc.HitGroupTable.SizeInBytes = dxr.shaderTableRecordSize * 2;			// Only a single Hit program entry
 	desc.HitGroupTable.StrideInBytes = dxr.shaderTableRecordSize;
 
 	desc.Width = d3d.width;

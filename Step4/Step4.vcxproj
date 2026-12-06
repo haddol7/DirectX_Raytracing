@@ -149,11 +149,12 @@
   </ImportGroup>
 <ItemGroup><None Include="shaders\SurfaceInteraction.hlsl"/><None Include="shaders\Diffuse.hlsl"/><None Include="shaders\Random.hlsl"/><None Include="shaders\Scene.hlsl"/><Text Include="ReferencePT-LICENSE.txt"/></ItemGroup><ItemGroup><None Include="shaders\Emitter.hlsl"/><None Include="shaders\Sampling.hlsl"/></ItemGroup><ItemGroup>
     <ClCompile Include="src\SceneData.cpp"/>
-
+    <ClCompile Include="src\VeachScene.cpp"/>
     <ClInclude Include="include\SceneData.h"/>
     <None Include="shaders\Material.hlsl"/>
-
-
+    <None Include="shaders\BSDF.hlsl"/>
+    <None Include="shaders\RoughConductor.hlsl"/>
+    <None Include="shaders\Environment.hlsl"/>
     <None Include="models\cinema.obj"/>
     <None Include="models\cornell.obj"/>
     <None Include="models\quad.obj"/>

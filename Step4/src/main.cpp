@@ -52,8 +52,10 @@ public:
 		renderConfig = config;
 		resources.renderCBData.seed = config.seed;
 		resources.renderCBData.maxDepth = config.maxDepth;
+		const bool veachMis = config.scene == "veach-mis";
 		// Create a new window
-		HRESULT hr = Window::Create(config.width, config.height, config.instance, window, L"Arpeggi - Step4 - Instanced Scene");
+		HRESULT hr = Window::Create(config.width, config.height, config.instance, window,
+			veachMis ? L"Arpeggi - Step4 - Veach MIS" : L"Arpeggi - Step4 - Instanced Scene");
 		Utils::Validate(hr, L"Error: failed to create window!");
 
 		d3d.width = config.width;
@@ -61,7 +63,10 @@ public:
 		d3d.vsync = config.vsync;
 
 		// Load a model
-		LoadScenePackage(config.scene, model);
+		if (veachMis)
+			BuildVeachScene(model);
+		else
+			LoadScenePackage(config.scene, model);
         resources.camera = model.camera;
         resources.sceneCBData = model.scene;
         dxr.instances = model.instances;

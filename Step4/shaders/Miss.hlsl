@@ -32,8 +32,7 @@
 [shader("miss")]
 void Miss(inout HitInfo payload)
 {
-	// 이번 비교는 검정 환경이다. 이전 Ray의 값을 남기지 않는다.
-	payload = MakeEmptyHit();
+    payload = MakeEmptyHit();
 }
 
 [shader("miss")]

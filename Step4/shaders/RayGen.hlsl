@@ -28,6 +28,7 @@
 #include "Scene.hlsl"
 #include "Random.hlsl"
 #include "Sampling.hlsl"
+#include "Environment.hlsl"
 
 RayDesc CameraRay(uint2 pixel, float2 jitter)
 {
@@ -53,7 +54,11 @@ float3 EstimateRadiance(Scene scene, RayDesc ray, inout Sampler sampler)
 	{
 		SurfaceInteraction si = scene.ray_intersect(ray);
 		if (!si.is_valid())
-			break; // 현재 Environment는 검정이다.
+        {
+            float weight = depth == 0 ? 1.0f : MisWeight(previousBsdfPdf, EnvironmentPdf(ray.Direction));
+            radiance += throughput * EnvironmentEval(ray.Direction) * weight;
+            break;
+        }
 
 		// 이전 표면에서 BSDF로 선택한 경로가 이번에 광원에 도착했다.
 		// 카메라가 직접 본 광원은 경쟁하는 NEE가 없으므로 weight=1이다.
@@ -71,10 +76,12 @@ float3 EstimateRadiance(Scene scene, RayDesc ray, inout Sampler sampler)
 		// 여기서 NEE를 하면 maxDepth보다 한 정점 긴 경로가 섞인다.
 		if (depth + 1 == maxDepth)
 			break;
-		DiffuseBSDF bsdf = si.bsdf();
+		BSDF bsdf = si.bsdf();
 
 		// NEE는 현재 표면의 직접광. 카메라까지의 weight는 throughput이다.
-		DirectionSample ds;
+		radiance += throughput * EstimateEnvironment(scene, si, bsdf, sampler);
+        radiance += throughput * EstimateSpot(scene, si, bsdf);
+        DirectionSample ds;
 		float3 emitterWeight = scene.sample_emitter_direction(si, sampler.next_2d(), ds, true);
 		if (ds.pdf > 0.0f)
 		{
@@ -120,8 +127,8 @@ void RayGen()
 	float3 sum = sampleIndex == 0 ? float3(0, 0, 0) : Accumulation[pixel].rgb;
 	float3 error = sampleIndex == 0 ? float3(0, 0, 0) : AccumulationError[pixel].rgb;
 
-	// Kahan summation: subtract this addition's rounding error from the next sample.
-	// precise keeps the compiler from reassociating away the rounding error.
+	// Kahan summation: subtract this addition's rounding error from the next sample
+	// precise keeps the compiler from reassociating away the rounding error
 	precise float3 adjustedSample = sampleValue - error;
 	precise float3 nextSum = sum + adjustedSample;
 	precise float3 nextError = (nextSum - sum) - adjustedSample;

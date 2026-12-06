@@ -25,7 +25,7 @@ Frame MakeFrame(float3 normal)
 	return frame;
 }
 
-struct DiffuseBSDF;
+struct BSDF;
 struct AreaEmitter;
 
 struct SurfaceInteraction
@@ -37,6 +37,8 @@ struct SurfaceInteraction
 	float3 wi;
 	float3 albedo;
 	float3 emission;
+	uint materialIndex;
+	uint sphereLightIndex;
 
 	bool is_valid()
 	{
@@ -66,7 +68,7 @@ struct SurfaceInteraction
 		return ray;
 	}
 
-	DiffuseBSDF bsdf();
+	BSDF bsdf();
 	RayDesc spawn_ray_to(float3 target)
 	{
 		// Mitsuba spawn_ray_to와 같이 Origin을 옮긴 다음 방향과 거리를 다시 구한다.

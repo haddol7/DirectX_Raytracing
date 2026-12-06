@@ -85,15 +85,24 @@
     <ClCompile Include="src\SceneData.cpp">
       <Filter>Source</Filter>
     </ClCompile>
-
+    <ClCompile Include="src\VeachScene.cpp">
+      <Filter>Source</Filter>
+    </ClCompile>
     <ClInclude Include="include\SceneData.h">
       <Filter>Include</Filter>
     </ClInclude>
     <None Include="shaders\Material.hlsl">
       <Filter>Shaders</Filter>
     </None>
-
-
+    <None Include="shaders\BSDF.hlsl">
+      <Filter>Shaders</Filter>
+    </None>
+    <None Include="shaders\RoughConductor.hlsl">
+      <Filter>Shaders</Filter>
+    </None>
+    <None Include="shaders\Environment.hlsl">
+      <Filter>Shaders</Filter>
+    </None>
     <None Include="models\cinema.obj">
       <Filter>models</Filter>
     </None>

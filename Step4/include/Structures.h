@@ -28,6 +28,7 @@
 #pragma once
 
 #include "Common.h"
+#include <cstddef>
 
 //--------------------------------------------------------------------------------------
 // Helpers
@@ -58,7 +59,7 @@ struct ConfigInfo
 	bool			vsync = true;
 	std::string		model = "models/cornell.obj";
 	uint32_t samples = 128;
-	std::string scene = "assets/progression/scene.arp";
+	std::string scene = "assets/house/scene.arp";
 	bool exitWhenDone = false;
 	uint32_t seed = 0;
 	uint32_t maxDepth = 8;
@@ -101,9 +102,12 @@ struct Material
 struct SurfaceMaterial
 {
 	DirectX::XMFLOAT4 albedo;
+	// RGB is radiance. w holds a one-based Veach sphere-light ID, or 0.
 	DirectX::XMFLOAT4 emission;
-	// x=texture layer, y=alpha cutoff, z=two sided, w=reserved.
+	// x=texture layer, y=alpha cutoff, z=two sided, w=Beckmann alpha (0 for diffuse).
 	DirectX::XMFLOAT4 parameters = {-1, 0, 0, 0};
+	DirectX::XMFLOAT4 conductorEta = {};
+	DirectX::XMFLOAT4 conductorK = {};
 };
 
 // A Mesh owns a range of shared buffers. Its BLAS uses local vertex indices.
@@ -136,6 +140,15 @@ struct CameraData
 };
 static_assert(sizeof(CameraData) == 64);
 
+struct SphereLightData
+{
+    DirectX::XMFLOAT3 center;
+    float radius;
+    DirectX::XMFLOAT3 radiance;
+    float padding;
+};
+static_assert(sizeof(SphereLightData) == 32);
+
 struct SceneConstants
 {
     uint32_t environmentWidth, environmentHeight;
@@ -146,10 +159,14 @@ struct SceneConstants
     float spotBeam;
     DirectX::XMFLOAT3 spotIntensity;
     float padding;
+    uint32_t sphereLightCount = 0;
+    uint32_t lightPadding[3] = {};
+    SphereLightData sphereLights[3] = {};
 };
-static_assert(sizeof(SceneConstants) == 64);
+static_assert(offsetof(SceneConstants, sphereLightCount) == 64);
+static_assert(sizeof(SceneConstants) == 176);
 static_assert(sizeof(Vertex) == 32);
-static_assert(sizeof(SurfaceMaterial) == 48);
+static_assert(sizeof(SurfaceMaterial) == 80);
 
 struct Model
 {
