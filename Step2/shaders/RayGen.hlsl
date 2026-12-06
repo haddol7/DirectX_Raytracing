@@ -100,8 +100,15 @@ void RayGen()
 	RayDesc ray = CameraRay(pixel, jitter);
 	float3 sampleValue = EstimateDirect(scene, ray, sampler);
 	float3 sum = sampleIndex == 0 ? float3(0, 0, 0) : Accumulation[pixel].rgb;
-	float3 nextSum = sum + sampleValue;
+	float3 error = sampleIndex == 0 ? float3(0, 0, 0) : AccumulationError[pixel].rgb;
+
+	// Kahan summation: subtract this addition's rounding error from the next sample.
+	// precise keeps the compiler from reassociating away the rounding error.
+	precise float3 adjustedSample = sampleValue - error;
+	precise float3 nextSum = sum + adjustedSample;
+	precise float3 nextError = (nextSum - sum) - adjustedSample;
 	Accumulation[pixel] = float4(nextSum, 1);
+	AccumulationError[pixel] = float4(nextError, 0);
 	float3 average = nextSum / float(sampleIndex + 1);
 	float3 display = LinearToSrgb(average / (1.0f + average));
 	RTOutput[pixel] = float4(display, 1);

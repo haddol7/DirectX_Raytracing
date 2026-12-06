@@ -85,6 +85,7 @@ cbuffer LightCB : register(b2)
 
 RWTexture2D<float4> RTOutput				: register(u0);
 RWTexture2D<float4> Accumulation			: register(u1);
+RWTexture2D<float4> AccumulationError		: register(u2);
 RaytracingAccelerationStructure SceneBVH	: register(t0);
 
 ByteAddressBuffer indices					: register(t1);

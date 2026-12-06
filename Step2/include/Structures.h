@@ -240,6 +240,7 @@ struct D3D12Resources
 	ID3D12Resource* surfaceMaterials = nullptr; // SRV - Albedo + Emission
 	ID3D12Resource* triangleMaterials = nullptr; // SRV - Material index 
 	ID3D12Resource* accumulation = nullptr; // UAV
+	ID3D12Resource* accumulationError = nullptr; // UAV
 	uint32_t sampleCount = 0;
 
 	ID3D12DescriptorHeap*							rtvHeap = nullptr;

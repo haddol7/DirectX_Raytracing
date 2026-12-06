@@ -453,6 +453,7 @@ void Destroy(D3D12Resources& resources)
 	SAFE_RELEASE(resources.surfaceMaterials);
 	SAFE_RELEASE(resources.triangleMaterials);
 	SAFE_RELEASE(resources.accumulation);
+	SAFE_RELEASE(resources.accumulationError);
 	SAFE_RELEASE(resources.rtvHeap);
 	SAFE_RELEASE(resources.descriptorHeap);
 	SAFE_RELEASE(resources.texture);
@@ -1025,7 +1026,7 @@ void Create_RayGen_Program(D3D12Global &d3d, DXRGlobal &dxr, D3D12ShaderCompiler
 	ranges[0].OffsetInDescriptorsFromTableStart = 0;
 
 	ranges[1].BaseShaderRegister = 0;
-	ranges[1].NumDescriptors = 2;
+	ranges[1].NumDescriptors = 3;
 	ranges[1].RegisterSpace = 0;
 	ranges[1].RangeType = D3D12_DESCRIPTOR_RANGE_TYPE_UAV;
 	ranges[1].OffsetInDescriptorsFromTableStart = 3;
@@ -1034,7 +1035,7 @@ void Create_RayGen_Program(D3D12Global &d3d, DXRGlobal &dxr, D3D12ShaderCompiler
 	ranges[2].NumDescriptors = 5;
 	ranges[2].RegisterSpace = 0;
 	ranges[2].RangeType = D3D12_DESCRIPTOR_RANGE_TYPE_SRV;
-	ranges[2].OffsetInDescriptorsFromTableStart = 5;
+	ranges[2].OffsetInDescriptorsFromTableStart = 6;
 
 	D3D12_ROOT_PARAMETER param0 = {};
 	param0.ParameterType = D3D12_ROOT_PARAMETER_TYPE_DESCRIPTOR_TABLE;
@@ -1329,7 +1330,7 @@ void Create_Descriptor_Heaps(D3D12Global &d3d, DXRGlobal &dxr, D3D12Resources &r
 	// 1 SRV for the texture -> Albedo / Emission
 	// 1 SRV for triange material indices
 	D3D12_DESCRIPTOR_HEAP_DESC desc = {};
-	desc.NumDescriptors = 10;
+	desc.NumDescriptors = 11;
 	desc.Type = D3D12_DESCRIPTOR_HEAP_TYPE_CBV_SRV_UAV;
 	desc.Flags = D3D12_DESCRIPTOR_HEAP_FLAG_SHADER_VISIBLE;
 
@@ -1374,6 +1375,8 @@ void Create_Descriptor_Heaps(D3D12Global &d3d, DXRGlobal &dxr, D3D12Resources &r
 	handle.ptr += handleIncrement;
 	d3d.device->CreateUnorderedAccessView(resources.accumulation, nullptr, &uavDesc, handle);
 
+	handle.ptr += handleIncrement;
+	d3d.device->CreateUnorderedAccessView(resources.accumulationError, nullptr, &uavDesc, handle);
 
 	// Create the DXR Top Level Acceleration Structure SRV
 	D3D12_SHADER_RESOURCE_VIEW_DESC srvDesc;
@@ -1455,6 +1458,8 @@ void Create_DXR_Output(D3D12Global &d3d, D3D12Resources &resources)
 	desc.Format = DXGI_FORMAT_R32G32B32A32_FLOAT;
 	hr = d3d.device->CreateCommittedResource(&DefaultHeapProperties, D3D12_HEAP_FLAG_NONE, &desc, D3D12_RESOURCE_STATE_UNORDERED_ACCESS, nullptr, IID_PPV_ARGS(&resources.accumulation));
 	Utils::Validate(hr, L"Error: failed to create float accumulation!");
+	hr = d3d.device->CreateCommittedResource(&DefaultHeapProperties, D3D12_HEAP_FLAG_NONE, &desc, D3D12_RESOURCE_STATE_UNORDERED_ACCESS, nullptr, IID_PPV_ARGS(&resources.accumulationError));
+	Utils::Validate(hr, L"Error: failed to create accumulation error texture!");
 #if NAME_D3D_RESOURCES
 	resources.DXROutput->SetName(L"DXR Output Buffer");
 #endif
@@ -1485,9 +1490,11 @@ void Build_Command_List(D3D12Global &d3d, DXRGlobal &dxr, D3D12Resources &resour
 	d3d.cmdList->ResourceBarrier(2, OutputBarriers);
 
 	// Set the UAV/SRV/CBV and sampler heaps
-	D3D12_RESOURCE_BARRIER accumulationBarriers[1] = {};
+	D3D12_RESOURCE_BARRIER accumulationBarriers[2] = {};
 	accumulationBarriers[0].Type = D3D12_RESOURCE_BARRIER_TYPE_UAV;
 	accumulationBarriers[0].UAV.pResource = resources.accumulation;
+	accumulationBarriers[1].Type = D3D12_RESOURCE_BARRIER_TYPE_UAV;
+	accumulationBarriers[1].UAV.pResource = resources.accumulationError;
 	d3d.cmdList->ResourceBarrier(_countof(accumulationBarriers), accumulationBarriers);
 	ID3D12DescriptorHeap* ppHeaps[] = { resources.descriptorHeap };
 	d3d.cmdList->SetDescriptorHeaps(_countof(ppHeaps), ppHeaps);
