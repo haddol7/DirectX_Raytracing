@@ -1,0 +1,133 @@
+<Project xmlns="http://schemas.microsoft.com/developer/msbuild/2003" ToolsVersion="4.0">
+  <ItemGroup>
+    <Filter Include="Include" />
+    <Filter Include="Include\thirdparty" />
+    <Filter Include="Include\thirdparty\dxc" />
+    <Filter Include="Shaders" />
+    <Filter Include="Source" />
+    <Filter Include="assets" />
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="src\Graphics.cpp">
+      <Filter>Source</Filter>
+    </ClCompile>
+    <ClCompile Include="src\main.cpp">
+      <Filter>Source</Filter>
+    </ClCompile>
+    <ClCompile Include="src\Utils.cpp">
+      <Filter>Source</Filter>
+    </ClCompile>
+    <ClCompile Include="src\Window.cpp">
+      <Filter>Source</Filter>
+    </ClCompile>
+    <FxCompile Include="shaders\ClosestHit.hlsl">
+      <Filter>Shaders</Filter>
+    </FxCompile>
+    <FxCompile Include="shaders\Common.hlsl">
+      <Filter>Shaders</Filter>
+    </FxCompile>
+    <FxCompile Include="shaders\Miss.hlsl">
+      <Filter>Shaders</Filter>
+    </FxCompile>
+    <FxCompile Include="shaders\RayGen.hlsl">
+      <Filter>Shaders</Filter>
+    </FxCompile>
+    <ClInclude Include="include\Common.h">
+      <Filter>Include</Filter>
+    </ClInclude>
+    <ClInclude Include="include\Graphics.h">
+      <Filter>Include</Filter>
+    </ClInclude>
+    <ClInclude Include="include\Structures.h">
+      <Filter>Include</Filter>
+    </ClInclude>
+    <ClInclude Include="include\thirdparty\dxc\dxcapi.h">
+      <Filter>Include\thirdparty\dxc</Filter>
+    </ClInclude>
+    <ClInclude Include="include\thirdparty\dxc\dxcapi.use.h">
+      <Filter>Include\thirdparty\dxc</Filter>
+    </ClInclude>
+    <ClInclude Include="include\thirdparty\stb_image.h">
+      <Filter>Include\thirdparty</Filter>
+    </ClInclude>
+    <ClInclude Include="include\thirdparty\tiny_obj_loader.h">
+      <Filter>Include\thirdparty</Filter>
+    </ClInclude>
+    <ClInclude Include="include\Utils.h">
+      <Filter>Include</Filter>
+    </ClInclude>
+    <ClInclude Include="include\Window.h">
+      <Filter>Include</Filter>
+    </ClInclude>
+    <Text Include="..\LICENSES.txt" />
+    <None Include="shaders\SurfaceInteraction.hlsl">
+      <Filter>Shaders</Filter>
+    </None>
+    <None Include="shaders\Diffuse.hlsl">
+      <Filter>Shaders</Filter>
+    </None>
+    <None Include="shaders\Random.hlsl">
+      <Filter>Shaders</Filter>
+    </None>
+    <None Include="shaders\Scene.hlsl">
+      <Filter>Shaders</Filter>
+    </None>
+    <Text Include="ReferencePT-LICENSE.txt" />
+    <None Include="shaders\Emitter.hlsl">
+      <Filter>Shaders</Filter>
+    </None>
+    <None Include="shaders\Sampling.hlsl">
+      <Filter>Shaders</Filter>
+    </None>
+    <ClCompile Include="src\SceneData.cpp">
+      <Filter>Source</Filter>
+    </ClCompile>
+    <ClCompile Include="src\VeachScene.cpp">
+      <Filter>Source</Filter>
+    </ClCompile>
+    <ClInclude Include="include\SceneData.h">
+      <Filter>Include</Filter>
+    </ClInclude>
+    <None Include="shaders\Material.hlsl">
+      <Filter>Shaders</Filter>
+    </None>
+    <None Include="shaders\BSDF.hlsl">
+      <Filter>Shaders</Filter>
+    </None>
+    <None Include="shaders\RoughConductor.hlsl">
+      <Filter>Shaders</Filter>
+    </None>
+    <None Include="shaders\Environment.hlsl">
+      <Filter>Shaders</Filter>
+    </None>
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="src\MediumData.cpp">
+      <Filter>Source</Filter>
+    </ClCompile>
+    <ClInclude Include="include\MediumData.h">
+      <Filter>Include</Filter>
+    </ClInclude>
+    <None Include="shaders\Medium.hlsl">
+      <Filter>Shaders</Filter>
+    </None>
+    <None Include="shaders\Phase.hlsl">
+      <Filter>Shaders</Filter>
+    </None>
+    <None Include="shaders\VolumeLighting.hlsl">
+      <Filter>Shaders</Filter>
+    </None>
+    <None Include="assets\house-refined\scene.arp">
+      <Filter>assets</Filter>
+    </None>
+    <None Include="assets\media\house-cloud-refined.bin">
+      <Filter>assets</Filter>
+    </None>
+    <None Include="assets\media\vacuum.bin">
+      <Filter>assets</Filter>
+    </None>
+    <None Include="assets\medium-test\scene.arp">
+      <Filter>assets</Filter>
+    </None>
+  </ItemGroup>
+</Project>
