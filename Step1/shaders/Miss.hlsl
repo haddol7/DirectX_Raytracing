@@ -32,7 +32,5 @@
 [shader("miss")]
 void Miss(inout HitInfo payload)
 {
-    payload.ShadedColorAndHitT = float4(0.0f, 0.0f, 0.0f, -1.f);
-
-    payload.NormalAndHit = float4(0, 0, 0, 0);
+    payload = MakeEmptyHit();
 }

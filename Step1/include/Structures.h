@@ -49,12 +49,17 @@ static bool CompareVector2WithEpsilon(const DirectX::XMFLOAT2& lhs, const Direct
 // Global Structures
 //--------------------------------------------------------------------------------------
 
+//TODO : Structure 변수 최적화가 trivial한가?
+//	어떻게 확인할 수 있을까?
 struct ConfigInfo 
 {
-	int				width = 960;
-	int				height = 960;
+	int				width = 512;
+	int				height = 512;
 	bool			vsync = true;
 	std::string		model = "models/cornell.obj";
+	uint32_t samples = 256;
+	uint32_t seed = 0;
+	std::string output = "results/direct.pfm";
 	HINSTANCE		instance = NULL;
 };
 
@@ -87,10 +92,21 @@ struct Material
 	float  textureResolution = 512;
 };
 
+
+//모델의 material
+struct SurfaceMaterial
+{
+	DirectX::XMFLOAT4 albedo;
+	DirectX::XMFLOAT4 emission;
+};
+
 struct Model
 {
 	std::vector<Vertex> vertices;
 	std::vector<uint32_t> indices;
+
+	std::vector<SurfaceMaterial> materials;
+	std::vector<uint32_t> triangleMaterials; //SurfaceMaterial의 index vector
 };
 
 struct TextureInfo
@@ -102,9 +118,18 @@ struct TextureInfo
 	int offset = 0;
 };
 
-struct MaterialCB 
+//struct MaterialCB 
+//{
+//	DirectX::XMFLOAT4 resolution;
+//};
+
+struct RenderCB 
 {
-	DirectX::XMFLOAT4 resolution;
+	uint32_t sampleIndex = 0;
+	uint32_t seed = 0;
+	// Mitsuba - Float32 RayEpsilon = 2^-24 * 1500
+	float rayEpsilon = 0.00008940696716308594f;
+	float rayTMin = 0.0f;
 };
 
 struct ViewCB
@@ -187,9 +212,18 @@ struct D3D12Resources
 	ViewCB											viewCBData;
 	UINT8*											viewCBStart = nullptr;
 
-	ID3D12Resource*									materialCB = nullptr;
-	MaterialCB										materialCBData;	
-	UINT8*											materialCBStart = nullptr;
+	//ID3D12Resource*									materialCB = nullptr;
+	//MaterialCB										materialCBData;	
+	//UINT8*											materialCBStart = nullptr;
+
+	ID3D12Resource* renderCB = nullptr; // SampleIndex, seed, Epsilon
+	RenderCB renderCBData;
+	UINT8* renderCBStart = nullptr;
+	
+	ID3D12Resource* surfaceMaterials = nullptr; // SRV - Albedo + Emission
+	ID3D12Resource* triangleMaterials = nullptr; // SRV - Material index 
+	ID3D12Resource* accumulation = nullptr; // UAV
+	uint32_t sampleCount = 0;
 
 	ID3D12DescriptorHeap*							rtvHeap = nullptr;
 	ID3D12DescriptorHeap*							descriptorHeap = nullptr;

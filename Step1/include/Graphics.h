@@ -54,15 +54,18 @@ namespace D3DResources
 	void Create_Constant_Buffer(D3D12Global &d3d, ID3D12Resource** buffer, UINT64 size);
 	void Create_BackBuffer_RTV(D3D12Global &d3d, D3D12Resources &resources);
 	void Create_View_CB(D3D12Global &d3d, D3D12Resources &resources);
-	void Create_Material_CB(D3D12Global &d3d, D3D12Resources &resources, const Material &material);
-	void Create_Descriptor_Heaps(D3D12Global &d3d, D3D12Resources &resources);
+	void Create_Render_CB(D3D12Global &d3d, D3D12Resources &resources);
+	void Create_Surface_Materials(D3D12Global &d3d, D3D12Resources &resources, const Model& model);
+	void Update_Render_CB(D3D12Resources &resources);
+	void Create_Descriptor_Heaps(D3D12Global &d3d, D3D12Resources &Resources);
 
 	void Update_View_CB(D3D12Global &d3d, D3D12Resources &resources);
 
-	void Upload_Texture(D3D12Global &d3d, ID3D12Resource* destResource, ID3D12Resource* srcResource, const TextureInfo &texture);
+	void Upload_Texture(D3D12Global &d3d, ID3D12Resource* destResource, ID3D12Resource* srcResource, const TextureInfo& texture);
 
 	void Destroy(D3D12Resources &resources);
 }
+
 
 namespace D3DShaders
 {
@@ -95,6 +98,7 @@ namespace D3D12
 
 namespace DXR
 {	
+	void Save_Accumulation(D3D12Global& d3d, D3D12Resources& resources, const std::string& filename);
 	void Create_Bottom_Level_AS(D3D12Global &d3d, DXRGlobal &dxr, D3D12Resources &resources, Model &model);
 	void Create_Top_Level_AS(D3D12Global &d3d, DXRGlobal &dxr, D3D12Resources &resources);
 	void Create_RayGen_Program(D3D12Global &d3d, DXRGlobal &dxr, D3D12ShaderCompilerInfo &shaderCompiler);

@@ -27,6 +27,9 @@
 
 #include <wrl.h>
 #include <atlcomcli.h>
+#include <filesystem> 
+#include <fstream>
+#include <stdexcept>
 
 #include "Graphics.h"
 #include "Utils.h"
@@ -272,22 +275,20 @@ void Create_View_CB(D3D12Global &d3d, D3D12Resources &resources)
 	memcpy(resources.viewCBStart, &resources.viewCBData, sizeof(resources.viewCBData));
 }
 
-/**
-* Create and initialize the material constant buffer.
-*/
-void Create_Material_CB(D3D12Global &d3d, D3D12Resources &resources, const Material &material) 
+
+void Update_Render_CB(D3D12Resources& resources)
 {
-	Create_Constant_Buffer(d3d, &resources.materialCB, sizeof(MaterialCB));
-#if NAME_D3D_RESOURCES
-	resources.materialCB->SetName(L"Material Constant Buffer");
-#endif
+	// frameIndex is a swap-chain index
+	resources.renderCBData.sampleIndex = resources.sampleCount;
+	memcpy(resources.renderCBStart, &resources.renderCBData, sizeof(RenderCB));
+}
 
-	resources.materialCBData.resolution = XMFLOAT4(material.textureResolution, 0.f, 0.f, 0.f);
-
-	HRESULT hr = resources.materialCB->Map(0, nullptr, reinterpret_cast<void**>(&resources.materialCBStart));
-	Utils::Validate(hr, L"Error: failed to map Material constant buffer!");
-
-	memcpy(resources.materialCBStart, &resources.materialCBData, sizeof(resources.materialCBData));
+void Create_Render_CB(D3D12Global& d3d, D3D12Resources& resources)
+{
+	Create_Constant_Buffer(d3d, &resources.renderCB, sizeof(RenderCB));
+	HRESULT hr = resources.renderCB->Map(0, nullptr, reinterpret_cast<void**>(&resources.renderCBStart));
+	Utils::Validate(hr, L"Error: failed to map Render constant buffer!");
+	Update_Render_CB(resources);
 }
 
 /**
@@ -316,37 +317,62 @@ void Create_Descriptor_Heaps(D3D12Global &d3d, D3D12Resources &resources)
 */
 
 // TODO : ImGUI 혹은 WinAPI를 이용해서 이동 방식 변환
-void Update_View_CB(D3D12Global &d3d, D3D12Resources &resources) 
+void Update_View_CB(D3D12Global &d3d, D3D12Resources &resources)
 {
-	// Cornell Box 기본 Camera. 위치와 FOV는 이 함수에서 직접 설정한다.
-	const XMFLOAT3 eye(0.f, 1.f, -3.2f);
-	const XMFLOAT3 focus(0.f, 1.f, 1.f);
-	const XMFLOAT3 up(0.f, 1.f, 0.f);
-	const float fov = XMConvertToRadians(40.f);
-	const XMMATRIX view = XMMatrixLookAtLH(XMLoadFloat3(&eye), XMLoadFloat3(&focus), XMLoadFloat3(&up));
-	const XMMATRIX invView = XMMatrixInverse(nullptr, view);
+    // Mitsuba official cbox-rgb Camera. Original scene units are scaled by 0.001.
+    const XMFLOAT3 eye(0.278f, 0.273f, -0.8f);
+    const XMFLOAT3 focus(0.278f, 0.273f, -0.799f);
+    const XMFLOAT3 up(0.f, 1.f, 0.f);
+    const float fov = XMConvertToRadians(39.3077f);
+    const float tanHalfFovY = tanf(fov * 0.5f)
+        * (d3d.width < d3d.height ? float(d3d.height) / float(d3d.width) : 1.f);
+    const XMMATRIX view = XMMatrixLookAtLH(XMLoadFloat3(&eye), XMLoadFloat3(&focus), XMLoadFloat3(&up));
+    const XMMATRIX invView = XMMatrixInverse(nullptr, view);
+    // Mitsuba Film +X points opposite to this LH Camera's +X. Match the official view.
+    const XMMATRIX cameraToWorld = XMMatrixScaling(-1.f, 1.f, 1.f) * invView;
+    resources.viewCBData.view = XMMatrixTranspose(cameraToWorld);
+    resources.viewCBData.viewOriginAndTanHalfFovY = XMFLOAT4(eye.x, eye.y, eye.z, tanHalfFovY);
+    resources.viewCBData.resolution = XMFLOAT2((float)d3d.width, (float)d3d.height);
+    memcpy(resources.viewCBStart, &resources.viewCBData, sizeof(resources.viewCBData));
+}
 
-	resources.viewCBData.view = XMMatrixTranspose(invView);
-	resources.viewCBData.viewOriginAndTanHalfFovY = XMFLOAT4(eye.x, eye.y, eye.z, tanf(fov * 0.5f));
-	resources.viewCBData.resolution = XMFLOAT2((float)d3d.width, (float)d3d.height);
-	memcpy(resources.viewCBStart, &resources.viewCBData, sizeof(resources.viewCBData));
+// AI created.
+void Create_Surface_Materials(D3D12Global& d3d, D3D12Resources& resources, const Model& model)
+{
+	D3D12BufferCreateInfo materialInfo(model.materials.size() * sizeof(SurfaceMaterial), D3D12_HEAP_TYPE_UPLOAD, D3D12_RESOURCE_STATE_GENERIC_READ);
+	Create_Buffer(d3d, materialInfo, &resources.surfaceMaterials);
+	void* mapped = nullptr;
+	HRESULT hr = resources.surfaceMaterials->Map(0, nullptr, &mapped);
+	Utils::Validate(hr, L"Error: failed to map surface materials!");
+	memcpy(mapped, model.materials.data(), materialInfo.size);
+	resources.surfaceMaterials->Unmap(0, nullptr);
+
+	D3D12BufferCreateInfo idInfo(model.triangleMaterials.size() * sizeof(uint32_t), D3D12_HEAP_TYPE_UPLOAD, D3D12_RESOURCE_STATE_GENERIC_READ);
+	Create_Buffer(d3d, idInfo, &resources.triangleMaterials);
+	hr = resources.triangleMaterials->Map(0, nullptr, &mapped);
+	Utils::Validate(hr, L"Error: failed to map triangle material IDs!");
+	memcpy(mapped, model.triangleMaterials.data(), idInfo.size);
+	resources.triangleMaterials->Unmap(0, nullptr);
 }
 
 /**
  * Release the resources.
  */
-void Destroy(D3D12Resources &resources)
+void Destroy(D3D12Resources& resources)
 {
 	if (resources.viewCB) resources.viewCB->Unmap(0, nullptr);
 	if (resources.viewCBStart) resources.viewCBStart = nullptr;
-	if (resources.materialCB) resources.materialCB->Unmap(0, nullptr);
-	if (resources.materialCBStart) resources.materialCBStart = nullptr;
+	if (resources.renderCB) resources.renderCB->Unmap(0, nullptr);
+	resources.renderCBStart = nullptr;
 
 	SAFE_RELEASE(resources.DXROutput);
 	SAFE_RELEASE(resources.vertexBuffer);
 	SAFE_RELEASE(resources.indexBuffer);
 	SAFE_RELEASE(resources.viewCB);
-	SAFE_RELEASE(resources.materialCB);
+	SAFE_RELEASE(resources.renderCB);
+	SAFE_RELEASE(resources.surfaceMaterials);
+	SAFE_RELEASE(resources.triangleMaterials);
+	SAFE_RELEASE(resources.accumulation);
 	SAFE_RELEASE(resources.rtvHeap);
 	SAFE_RELEASE(resources.descriptorHeap);
 	SAFE_RELEASE(resources.texture);
@@ -919,16 +945,16 @@ void Create_RayGen_Program(D3D12Global &d3d, DXRGlobal &dxr, D3D12ShaderCompiler
 	ranges[0].OffsetInDescriptorsFromTableStart = 0;
 
 	ranges[1].BaseShaderRegister = 0;
-	ranges[1].NumDescriptors = 1;
+	ranges[1].NumDescriptors = 2;
 	ranges[1].RegisterSpace = 0;
 	ranges[1].RangeType = D3D12_DESCRIPTOR_RANGE_TYPE_UAV;
 	ranges[1].OffsetInDescriptorsFromTableStart = 2;
 
 	ranges[2].BaseShaderRegister = 0;
-	ranges[2].NumDescriptors = 4;
+	ranges[2].NumDescriptors = 5;
 	ranges[2].RegisterSpace = 0;
 	ranges[2].RangeType = D3D12_DESCRIPTOR_RANGE_TYPE_SRV;
-	ranges[2].OffsetInDescriptorsFromTableStart = 3;
+	ranges[2].OffsetInDescriptorsFromTableStart = 4;
 
 	D3D12_ROOT_PARAMETER param0 = {};
 	param0.ParameterType = D3D12_ROOT_PARAMETER_TYPE_DESCRIPTOR_TABLE;
@@ -1056,7 +1082,7 @@ void Create_Pipeline_State_Object(D3D12Global &d3d, DXRGlobal &dxr)
 
 	// Add a state subobject for the shader payload configuration
 	D3D12_RAYTRACING_SHADER_CONFIG shaderDesc = {};
-	shaderDesc.MaxPayloadSizeInBytes = 2 * sizeof(XMFLOAT4);	// RGB and HitT + Normal and HitBool
+	shaderDesc.MaxPayloadSizeInBytes = 3 * sizeof(XMFLOAT4);	// Albedo/HitT + Normal/hit + Emission -> 48 bytes
 	shaderDesc.MaxAttributeSizeInBytes = D3D12_RAYTRACING_MAX_ATTRIBUTE_SIZE_IN_BYTES;
 
 	D3D12_STATE_SUBOBJECT shaderConfigObject = {};
@@ -1199,20 +1225,23 @@ void Create_Shader_Table(D3D12Global &d3d, DXRGlobal &dxr, D3D12Resources &resou
 
 /**
 * Create the DXR descriptor heap for CBVs, SRVs, and the output UAV.
+* Notice : Namespace 바깓에 동일한 함수가 존재함 (D3DResources)
 */
 void Create_Descriptor_Heaps(D3D12Global &d3d, DXRGlobal &dxr, D3D12Resources &resources, const Model &model)
 {
 	// Describe the CBV/SRV/UAV heap
-	// Need 7 entries:
+	// Need 9 entries:
 	// 1 CBV for the ViewCB
-	// 1 CBV for the MaterialCB
+	// 1 CBV for the MaterialCB -> RenderCB
 	// 1 UAV for the RT output
+	// 1 UAV for float accumulation
 	// 1 SRV for the Scene BVH
 	// 1 SRV for the index buffer
 	// 1 SRV for the vertex buffer
-	// 1 SRV for the texture
+	// 1 SRV for the texture -> Albedo / Emission
+	// 1 SRV for triange material indices
 	D3D12_DESCRIPTOR_HEAP_DESC desc = {};
-	desc.NumDescriptors = 7;
+	desc.NumDescriptors = 9;
 	desc.Type = D3D12_DESCRIPTOR_HEAP_TYPE_CBV_SRV_UAV;
 	desc.Flags = D3D12_DESCRIPTOR_HEAP_FLAG_SHADER_VISIBLE;
 
@@ -1234,9 +1263,9 @@ void Create_Descriptor_Heaps(D3D12Global &d3d, DXRGlobal &dxr, D3D12Resources &r
 
 	d3d.device->CreateConstantBufferView(&cbvDesc, handle);
 
-	// Create the MaterialCB CBV
-	cbvDesc.SizeInBytes = ALIGN(D3D12_CONSTANT_BUFFER_DATA_PLACEMENT_ALIGNMENT, sizeof(resources.materialCBData));
-	cbvDesc.BufferLocation = resources.materialCB->GetGPUVirtualAddress();
+	// b1: per-sample inputs, not the old texture-size constant buffer.
+	cbvDesc.SizeInBytes = ALIGN(D3D12_CONSTANT_BUFFER_DATA_PLACEMENT_ALIGNMENT, sizeof(RenderCB));
+	cbvDesc.BufferLocation = resources.renderCB->GetGPUVirtualAddress();
 
 	handle.ptr += handleIncrement;
 	d3d.device->CreateConstantBufferView(&cbvDesc, handle);
@@ -1247,6 +1276,9 @@ void Create_Descriptor_Heaps(D3D12Global &d3d, DXRGlobal &dxr, D3D12Resources &r
 
 	handle.ptr += handleIncrement;
 	d3d.device->CreateUnorderedAccessView(resources.DXROutput, nullptr, &uavDesc, handle);
+
+	handle.ptr += handleIncrement;
+	d3d.device->CreateUnorderedAccessView(resources.accumulation, nullptr, &uavDesc, handle);
 
 	// Create the DXR Top Level Acceleration Structure SRV
 	D3D12_SHADER_RESOURCE_VIEW_DESC srvDesc;
@@ -1284,16 +1316,21 @@ void Create_Descriptor_Heaps(D3D12Global &d3d, DXRGlobal &dxr, D3D12Resources &r
 	handle.ptr += handleIncrement;
 	d3d.device->CreateShaderResourceView(resources.vertexBuffer, &vertexSRVDesc, handle);
 
-	// Create the material texture SRV
-	D3D12_SHADER_RESOURCE_VIEW_DESC textureSRVDesc = {};
-	textureSRVDesc.Format = DXGI_FORMAT_R8G8B8A8_UNORM;
-	textureSRVDesc.ViewDimension = D3D12_SRV_DIMENSION_TEXTURE2D;
-	textureSRVDesc.Texture2D.MipLevels = 1;
-	textureSRVDesc.Texture2D.MostDetailedMip = 0;
-	textureSRVDesc.Shader4ComponentMapping = D3D12_DEFAULT_SHADER_4_COMPONENT_MAPPING;
-
+	// AI created.
+	// t3: material records. t4: one material index for each triangle.
+	D3D12_SHADER_RESOURCE_VIEW_DESC materialDesc = {};
+	materialDesc.ViewDimension = D3D12_SRV_DIMENSION_BUFFER;
+	materialDesc.Format = DXGI_FORMAT_UNKNOWN;
+	materialDesc.Buffer.NumElements = static_cast<UINT>(model.materials.size());
+	materialDesc.Buffer.StructureByteStride = sizeof(SurfaceMaterial);
+	materialDesc.Shader4ComponentMapping = D3D12_DEFAULT_SHADER_4_COMPONENT_MAPPING;
 	handle.ptr += handleIncrement;
-	d3d.device->CreateShaderResourceView(resources.texture, &textureSRVDesc, handle);
+	d3d.device->CreateShaderResourceView(resources.surfaceMaterials, &materialDesc, handle);
+
+	materialDesc.Buffer.NumElements = static_cast<UINT>(model.triangleMaterials.size());
+	materialDesc.Buffer.StructureByteStride = sizeof(uint32_t);
+	handle.ptr += handleIncrement;
+	d3d.device->CreateShaderResourceView(resources.triangleMaterials, &materialDesc, handle);
 }
 
 /**
@@ -1319,6 +1356,10 @@ void Create_DXR_Output(D3D12Global &d3d, D3D12Resources &resources)
 	// Create the buffer resource
 	HRESULT hr = d3d.device->CreateCommittedResource(&DefaultHeapProperties, D3D12_HEAP_FLAG_NONE, &desc, D3D12_RESOURCE_STATE_COPY_SOURCE, nullptr, IID_PPV_ARGS(&resources.DXROutput));
 	Utils::Validate(hr, L"Error: failed to create DXR output buffer!");
+	// Float accumulation is independent from the RGBA8 display/back buffer.
+	desc.Format = DXGI_FORMAT_R32G32B32A32_FLOAT;
+	hr = d3d.device->CreateCommittedResource(&DefaultHeapProperties, D3D12_HEAP_FLAG_NONE, &desc, D3D12_RESOURCE_STATE_UNORDERED_ACCESS, nullptr, IID_PPV_ARGS(&resources.accumulation));
+	Utils::Validate(hr, L"Error: failed to create float accumulation!");
 #if NAME_D3D_RESOURCES
 	resources.DXROutput->SetName(L"DXR Output Buffer");
 #endif
@@ -1349,6 +1390,10 @@ void Build_Command_List(D3D12Global &d3d, DXRGlobal &dxr, D3D12Resources &resour
 	d3d.cmdList->ResourceBarrier(2, OutputBarriers);
 
 	// Set the UAV/SRV/CBV and sampler heaps
+	D3D12_RESOURCE_BARRIER accumulationBarrier = {};
+	accumulationBarrier.Type = D3D12_RESOURCE_BARRIER_TYPE_UAV;
+	accumulationBarrier.UAV.pResource = resources.accumulation;
+	d3d.cmdList->ResourceBarrier(1, &accumulationBarrier);
 	ID3D12DescriptorHeap* ppHeaps[] = { resources.descriptorHeap };
 	d3d.cmdList->SetDescriptorHeaps(_countof(ppHeaps), ppHeaps);
 
@@ -1416,6 +1461,67 @@ void Destroy(DXRGlobal &dxr)
 	SAFE_RELEASE(dxr.hit.chs.blob);
 	SAFE_RELEASE(dxr.rtpso);
 	SAFE_RELEASE(dxr.rtpsoInfo);
+}
+
+// Whole AI Created
+// 1. GPU가 계산한 색을 CPU로 복사
+// 2. 누적한 색의 합을 Sample 수로 나눈다
+// 3. 2.를 이미지 파일로 저장한다.
+void Save_Accumulation(D3D12Global& d3d, D3D12Resources& resources, const std::string& filename)
+{
+	D3D12_RESOURCE_DESC textureDesc = resources.accumulation->GetDesc();
+	D3D12_PLACED_SUBRESOURCE_FOOTPRINT footprint = {};
+	UINT64 bytes = 0;
+	d3d.device->GetCopyableFootprints(&textureDesc, 0, 1, 0, &footprint, nullptr, nullptr, &bytes);
+	D3D12BufferCreateInfo info(bytes, D3D12_HEAP_TYPE_READBACK, D3D12_RESOURCE_STATE_COPY_DEST);
+	ID3D12Resource* readback = nullptr;
+	D3DResources::Create_Buffer(d3d, info, &readback);
+
+	D3D12_RESOURCE_BARRIER barrier = {};
+	barrier.Transition.pResource = resources.accumulation;
+	barrier.Transition.Subresource = D3D12_RESOURCE_BARRIER_ALL_SUBRESOURCES;
+	barrier.Transition.StateBefore = D3D12_RESOURCE_STATE_UNORDERED_ACCESS;
+	barrier.Transition.StateAfter = D3D12_RESOURCE_STATE_COPY_SOURCE;
+	d3d.cmdList->ResourceBarrier(1, &barrier);
+	D3D12_TEXTURE_COPY_LOCATION source = {};
+	source.pResource = resources.accumulation;
+	source.Type = D3D12_TEXTURE_COPY_TYPE_SUBRESOURCE_INDEX;
+	D3D12_TEXTURE_COPY_LOCATION destination = {};
+	destination.pResource = readback;
+	destination.Type = D3D12_TEXTURE_COPY_TYPE_PLACED_FOOTPRINT;
+	destination.PlacedFootprint = footprint;
+	d3d.cmdList->CopyTextureRegion(&destination, 0, 0, 0, &source, nullptr);
+	std::swap(barrier.Transition.StateBefore, barrier.Transition.StateAfter);
+	d3d.cmdList->ResourceBarrier(1, &barrier);
+	D3D12::Submit_CmdList(d3d);
+	D3D12::WaitForGPU(d3d);
+
+	const auto output = std::filesystem::path(filename);
+	if (output.has_parent_path()) std::filesystem::create_directories(output.parent_path());
+	std::ofstream file(output, std::ios::binary);
+	if (!file) throw std::runtime_error("Cannot create float image output");
+	file << "PF\n" << d3d.width << " " << d3d.height << "\n-1.0\n";
+	void* mapped = nullptr;
+	D3D12_RANGE range = { 0, static_cast<SIZE_T>(bytes) };
+	HRESULT hr = readback->Map(0, &range, &mapped);
+	Utils::Validate(hr, L"Error: failed to map readback!");
+	// PFM stores bottom row first. The source sum remains unclamped Linear RGB.
+	for (int y = d3d.height - 1; y >= 0; --y)
+	{
+		const auto row = reinterpret_cast<const float*>(static_cast<const uint8_t*>(mapped)
+			+ footprint.Offset + static_cast<size_t>(y) * footprint.Footprint.RowPitch);
+		for (int x = 0; x < d3d.width; ++x)
+		{
+			float rgb[3];
+			for (int c = 0; c < 3; ++c) 
+				rgb[c] = row[4 * x + c] / resources.sampleCount;
+			file.write(reinterpret_cast<const char*>(rgb), sizeof(rgb));
+		}
+	}
+	D3D12_RANGE noWrite = { 0, 0 };
+	readback->Unmap(0, &noWrite);
+	readback->Release();
+	D3D12::Reset_CommandList(d3d);
 }
 
 }

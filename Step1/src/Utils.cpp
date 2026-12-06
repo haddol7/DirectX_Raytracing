@@ -131,10 +131,33 @@ HRESULT ParseCommandLine(LPWSTR lpCmdLine, ConfigInfo &config)
 				continue;
 			}
 
+			// Ordinary experiment inputs; F5 works without specifying any of them.
+			if (strcmp(str, "-spp") == 0 && i + 1 < argc)
+			{
+				config.samples = static_cast<uint32_t>(_wtoi(argv[++i]));
+				i++;
+				continue;
+			}
+			if (strcmp(str, "-seed") == 0 && i + 1 < argc)
+			{
+				config.seed = static_cast<uint32_t>(_wtoi(argv[++i]));
+				i++;
+				continue;
+			}
+			if (strcmp(str, "-output") == 0 && i + 1 < argc)
+			{
+				wcstombs(str, argv[++i], 256);
+				config.output = str;
+				i++;
+				continue;
+			}
+
 			i++;
 		}
 	}
 	LocalFree(argv);
+	if (config.width <= 0 || config.height <= 0 || config.samples == 0)
+		return E_INVALIDARG;
 	return S_OK;
 }
 
@@ -196,10 +219,28 @@ void LoadModel(string filepath, Model &model, Material &material)
 	material.name = materials[0].name;
 	material.texturePath = materials[0].diffuse_texname;
 
+	// Kd -> Albedo , Ke -> Emission
+	for (const auto& source : materials)
+	{
+		SurfaceMaterial surface;
+		surface.albedo = DirectX::XMFLOAT4(source.diffuse[0], source.diffuse[1], source.diffuse[2], 0);
+		surface.emission = DirectX::XMFLOAT4(source.emission[0], source.emission[1], source.emission[2], 0);
+		model.materials.push_back(surface);
+	}
+
 	// Parse the model and store the unique vertices
 	unordered_map<Vertex, uint32_t> uniqueVertices = {};
 	for (const auto &shape : shapes) 
 	{
+		// TriangleMaterial 추가
+		for (int materialId : shape.mesh.material_ids)
+		{
+			// TODO : 이 조건식이 필요한가?
+			if (materialId < 0 || materialId >= static_cast<int>(materials.size()))
+				throw std::runtime_error("A triangle has no valid material");
+			model.triangleMaterials.push_back(static_cast<uint32_t>(materialId));
+		}
+
 		for (const auto &index : shape.mesh.indices) 
 		{
 			Vertex vertex = {};

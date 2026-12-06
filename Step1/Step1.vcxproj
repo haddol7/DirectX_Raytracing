@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<Project DefaultTargets="Build" ToolsVersion="15.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+<Project xmlns="http://schemas.microsoft.com/developer/msbuild/2003" DefaultTargets="Build" ToolsVersion="15.0">
   <ItemGroup Label="ProjectConfigurations">
     <ProjectConfiguration Include="Debug|x64">
       <Configuration>Debug</Configuration>
@@ -11,12 +11,24 @@
     </ProjectConfiguration>
   </ItemGroup>
   <ItemGroup>
-    <ClCompile Include="src\Graphics.cpp" />
-    <ClCompile Include="src\main.cpp" />
-    <ClCompile Include="src\Utils.cpp" />
-    <ClCompile Include="src\Window.cpp" />
+    <ClCompile Include="src\Graphics.cpp"/>
+    <ClCompile Include="src\main.cpp"/>
+    <ClCompile Include="src\Utils.cpp"/>
+    <ClCompile Include="src\Window.cpp"/>
   </ItemGroup>
   <ItemGroup>
+    <FxCompile Include="shaders\SurfaceInteraction.hlsl">
+      <ExcludedFromBuild>true</ExcludedFromBuild>
+    </FxCompile>
+    <FxCompile Include="shaders\Scene.hlsl">
+      <ExcludedFromBuild>true</ExcludedFromBuild>
+    </FxCompile>
+    <FxCompile Include="shaders\Diffuse.hlsl">
+      <ExcludedFromBuild>true</ExcludedFromBuild>
+    </FxCompile>
+    <FxCompile Include="shaders\Random.hlsl">
+      <ExcludedFromBuild>true</ExcludedFromBuild>
+    </FxCompile>
     <FxCompile Include="shaders\ClosestHit.hlsl">
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">true</ExcludedFromBuild>
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release|x64'">true</ExcludedFromBuild>
@@ -35,18 +47,18 @@
     </FxCompile>
   </ItemGroup>
   <ItemGroup>
-    <ClInclude Include="include\Common.h" />
-    <ClInclude Include="include\Graphics.h" />
-    <ClInclude Include="include\Structures.h" />
-    <ClInclude Include="include\thirdparty\dxc\dxcapi.h" />
-    <ClInclude Include="include\thirdparty\dxc\dxcapi.use.h" />
-    <ClInclude Include="include\thirdparty\stb_image.h" />
-    <ClInclude Include="include\thirdparty\tiny_obj_loader.h" />
-    <ClInclude Include="include\Utils.h" />
-    <ClInclude Include="include\Window.h" />
+    <ClInclude Include="include\Common.h"/>
+    <ClInclude Include="include\Graphics.h"/>
+    <ClInclude Include="include\Structures.h"/>
+    <ClInclude Include="include\thirdparty\dxc\dxcapi.h"/>
+    <ClInclude Include="include\thirdparty\dxc\dxcapi.use.h"/>
+    <ClInclude Include="include\thirdparty\stb_image.h"/>
+    <ClInclude Include="include\thirdparty\tiny_obj_loader.h"/>
+    <ClInclude Include="include\Utils.h"/>
+    <ClInclude Include="include\Window.h"/>
   </ItemGroup>
   <ItemGroup>
-    <Text Include="..\LICENSES.txt" />
+    <Text Include="..\LICENSES.txt"/>
   </ItemGroup>
   <PropertyGroup Label="Globals">
     <VCProjectVersion>15.0</VCProjectVersion>
@@ -56,7 +68,7 @@
     <WindowsTargetPlatformVersion>10.0.19041.0</WindowsTargetPlatformVersion>
     <ProjectName>Step1</ProjectName>
   </PropertyGroup>
-  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.Default.props" />
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.Default.props"/>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'" Label="Configuration">
     <ConfigurationType>Application</ConfigurationType>
     <UseDebugLibraries>true</UseDebugLibraries>
@@ -72,18 +84,18 @@
     <WholeProgramOptimization>true</WholeProgramOptimization>
     <CharacterSet>Unicode</CharacterSet>
   </PropertyGroup>
-  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.props" />
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.props"/>
   <ImportGroup Label="ExtensionSettings">
   </ImportGroup>
   <ImportGroup Label="Shared">
   </ImportGroup>
   <ImportGroup Label="PropertySheets" Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
-    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
+    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform"/>
   </ImportGroup>
   <ImportGroup Label="PropertySheets" Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
-    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
+    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform"/>
   </ImportGroup>
-  <PropertyGroup Label="UserMacros" />
+  <PropertyGroup Label="UserMacros"/>
   <PropertyGroup>
     <LocalDebuggerWorkingDirectory>$(ProjectDir)</LocalDebuggerWorkingDirectory>
     <DebuggerFlavor>WindowsLocalDebugger</DebuggerFlavor>
@@ -108,9 +120,10 @@
       <PreprocessorDefinitions>_CRT_SECURE_NO_WARNINGS;_DEBUG;_CONSOLE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <AdditionalIncludeDirectories>include;include\thirdparty;include\thirdparty\dxc</AdditionalIncludeDirectories>
       <RuntimeLibrary>MultiThreadedDebug</RuntimeLibrary>
+      <LanguageStandard>stdcpp17</LanguageStandard>
     </ClCompile>
     <PostBuildEvent>
-      <Command>copy /Y &quot;$(ProjectDir)..\runtime\*.dll&quot; &quot;$(OutDir)&quot;</Command>
+      <Command>copy /Y "$(ProjectDir)..\runtime\*.dll" "$(OutDir)"</Command>
     </PostBuildEvent>
     <Link>
       <SubSystem>Windows</SubSystem>
@@ -121,6 +134,9 @@
     <ResourceCompile>
       <ResourceOutputFileName>$(IntDir)%(Filename).res</ResourceOutputFileName>
     </ResourceCompile>
+    <FxCompile>
+      <ExcludedFromBuild>true</ExcludedFromBuild>
+    </FxCompile>
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
     <ClCompile>
@@ -132,9 +148,10 @@
       <IntrinsicFunctions>true</IntrinsicFunctions>
       <PreprocessorDefinitions>_CRT_SECURE_NO_WARNINGS;NDEBUG;_CONSOLE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <AdditionalIncludeDirectories>include;include\thirdparty;include\thirdparty\dxc</AdditionalIncludeDirectories>
+      <LanguageStandard>stdcpp17</LanguageStandard>
     </ClCompile>
     <PostBuildEvent>
-      <Command>copy /Y &quot;$(ProjectDir)..\runtime\*.dll&quot; &quot;$(OutDir)&quot;</Command>
+      <Command>copy /Y "$(ProjectDir)..\runtime\*.dll" "$(OutDir)"</Command>
     </PostBuildEvent>
     <Link>
       <SubSystem>Windows</SubSystem>
@@ -144,8 +161,17 @@
       <OutputFile>$(OutDir)$(TargetName)$(TargetExt)</OutputFile>
       <AdditionalLibraryDirectories>lib\x64;lib\x64\DXRT;C:\DirectXTK\lib\x64</AdditionalLibraryDirectories>
     </Link>
+    <FxCompile>
+      <ExcludedFromBuild>true</ExcludedFromBuild>
+    </FxCompile>
   </ItemDefinitionGroup>
-  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets"/>
   <ImportGroup Label="ExtensionTargets">
   </ImportGroup>
+  <ItemGroup>
+    <None Include="models\cornell.obj"/>
+    <None Include="materials\cornell.mtl"/>
+    <None Include="textures\cornell_atlas.png"/>
+    <None Include="ReferencePT-LICENSE.txt"/>
+  </ItemGroup>
 </Project>

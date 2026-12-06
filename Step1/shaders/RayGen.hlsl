@@ -25,73 +25,70 @@
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#include "Common.hlsl"
+#include "Scene.hlsl"
+#include "Random.hlsl"
+
+RayDesc CameraRay(uint2 pixel, float2 jitter)
+{
+	float2 d = ((float2(pixel) + jitter) / resolution) * 2.0f - 1.0f;
+	float aspect = resolution.x / resolution.y;
+	RayDesc ray;
+	ray.Origin = viewOriginAndTanHalfFovY.xyz;
+	ray.Direction = normalize(d.x * view[0].xyz * viewOriginAndTanHalfFovY.w * aspect - d.y * view[1].xyz * viewOriginAndTanHalfFovY.w + view[2].xyz);
+	ray.TMin = 0.0f;
+	ray.TMax = 1000.0f;
+	return ray;
+}
+
+float3 EstimateDirect(Scene scene, RayDesc ray, inout Sampler sampler)
+{
+	SurfaceInteraction si = scene.ray_intersect(ray);
+	if (!si.is_valid())
+		return float3(0, 0, 0);
+
+	AreaEmitter emitter = si.emitter();
+	float3 radiance = emitter.eval(si);
+
+	DiffuseBSDF bsdf = si.bsdf();
+	BSDFSample bs;
+
+	float3 weight = bsdf.sample(si, sampler.next_2d(), bs);
+	if (bs.pdf <= 0.0f || !any(weight > 0.0f))
+		return radiance;
+
+	// bs.wo는 Local 방향이다. World로 한 번 옮긴 뒤 표면에서 새 Ray를 만든다.
+	RayDesc nextRay = si.spawn_ray(si.to_world(bs.wo));
+	SurfaceInteraction nextSi = scene.ray_intersect(nextRay);
+	AreaEmitter nextEmitter = nextSi.emitter();
+	// 다음 표면의 Albedo가 아니라 Emission만 사용한다
+	// TODO : 다중 Bounce
+	return radiance + weight * nextEmitter.eval(nextSi);
+}
+
+float3 LinearToSrgb(float3 value)
+{
+	return float3(value.x <= 0.0031308f ? 12.92f * value.x : 1.055f * pow(value.x, 1.0f / 2.4f) - 0.055f,
+		value.y <= 0.0031308f ? 12.92f * value.y : 1.055f * pow(value.y, 1.0f / 2.4f) - 0.055f,
+		value.z <= 0.0031308f ? 12.92f * value.z : 1.055f * pow(value.z, 1.0f / 2.4f) - 0.055f);
+}
 
 // ---[ Ray Generation Shader ]---
 
 [shader("raygeneration")]
 void RayGen()
 {
-	uint2 LaunchIndex = DispatchRaysIndex().xy;
-	uint2 LaunchDimensions = DispatchRaysDimensions().xy;
-
-	float2 d = (((LaunchIndex.xy + 0.5f) / resolution.xy) * 2.f - 1.f);
-	float aspectRatio = (resolution.x / resolution.y);
-
-	// Setup the ray
-	RayDesc ray;
-	ray.Origin = viewOriginAndTanHalfFovY.xyz;
-	ray.Direction = normalize((d.x * view[0].xyz * viewOriginAndTanHalfFovY.w * aspectRatio) - (d.y * view[1].xyz * viewOriginAndTanHalfFovY.w) + view[2].xyz);
-	ray.TMin = 0.1f;
-	ray.TMax = 1000.f;	
-
-	// Trace the ray - initialize
-    HitInfo payload = MakeEmptyHit();
-
-	// Intrinsic Func
-	//	어떻게 payload를 등록도 안했는데 바로 되는거지?
-	//	https://microsoft.github.io/DirectX-Specs/d3d/Raytracing.html#traceray
-	//	TODO : inout에 대해서 조사
-	TraceRay(
-		SceneBVH,
-		RAY_FLAG_NONE,
-		0xFF,
-		0,
-		0,
-		0,
-		ray,
-		payload);
-
-    float3 outputColor = payload.ShadedColorAndHitT.rgb;
-	bool primaryHit = payload.NormalAndHit.w == 1.0f;
-	float3 primaryNormal = payload.NormalAndHit.xyz;
-
-    if (primaryHit)
-    {
-		//1. normal 렌더링
-        //outputColor = 0.5f * (primaryNormal + 1.0f);
-        
-		//2. Second Ray Hit
-        float normalLengthSquared = dot(primaryNormal, primaryNormal);
-        if (normalLengthSquared > 1e-20f)
-        {
-            float3 position = ray.Origin + payload.ShadedColorAndHitT.w * ray.Direction;
-            float3 normal = normalize(primaryNormal);
-            if (dot(ray.Direction, normal) > 0.0f)
-                normal = -normal;
-
-            RayDesc secondaryRay;
-            secondaryRay.Origin = position + 0.001f * normal;
-            secondaryRay.Direction = normalize(reflect(ray.Direction, normal));
-            secondaryRay.TMin = 0.0001f;
-            secondaryRay.TMax = 1000.0f;
-
-            HitInfo secondary = MakeEmptyHit();
-            TraceRay(SceneBVH, RAY_FLAG_NONE, 0xFF, 0, 0, 0, secondaryRay, secondary);
-            outputColor = secondary.ShadedColorAndHitT.rgb;
-        }
-    }
-	RTOutput[LaunchIndex.xy] = float4(outputColor, 1.f);
+	uint2 pixel = DispatchRaysIndex().xy;
+	Scene scene;
+	Sampler sampler = MakeSampler(pixel, sampleIndex, randomSeed);
+	float2 jitter = sampler.next_2d();
+	RayDesc ray = CameraRay(pixel, jitter);
+	float3 sampleValue = EstimateDirect(scene, ray, sampler);
+	float3 sum = sampleIndex == 0 ? float3(0, 0, 0) : Accumulation[pixel].rgb;
+	sum += sampleValue;
+	Accumulation[pixel] = float4(sum, 1);
+	float3 average = sum / float(sampleIndex + 1);
+	float3 display = LinearToSrgb(average / (1.0f + average));
+	RTOutput[pixel] = float4(display, 1);
 	
 	//<일정 관련>
 	//기말고사 일주일 전부터, 기간 중간까지

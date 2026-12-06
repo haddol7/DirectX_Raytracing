@@ -1,7 +1,30 @@
-# One atlas material supported by the unmodified IntroToDXR loader.
-newmtl cornell_atlas
-Kd 1 1 1
-Ka 0 0 0
+# RGB reflectance/radiance from Mitsuba cbox-rgb.xml and bsdfs-rgb.xml
+newmtl box
+Kd 0.45 0.3 0.9
+Ke 0.0 0.0 0.0
 Ks 0 0 0
 illum 1
-map_Kd textures/cornell_atlas.png
+
+newmtl white
+Kd 0.885809 0.698859 0.666422
+Ke 0.0 0.0 0.0
+Ks 0 0 0
+illum 1
+
+newmtl red
+Kd 0.570068 0.0430135 0.0443706
+Ke 0.0 0.0 0.0
+Ks 0 0 0
+illum 1
+
+newmtl green
+Kd 0.105421 0.37798 0.076425
+Ke 0.0 0.0 0.0
+Ks 0 0 0
+illum 1
+
+newmtl light
+Kd 0.936461 0.740433 0.705267
+Ke 18.387 10.9873 2.75357
+Ks 0 0 0
+illum 1

@@ -33,14 +33,10 @@
 void ClosestHit(inout HitInfo payload, Attributes attrib)
 {
 	uint triangleIndex = PrimitiveIndex();
-	float3 barycentrics = float3((1.0f - attrib.uv.x - attrib.uv.y), attrib.uv.x, attrib.uv.y);
-	VertexAttributes vertex = GetVertexAttributes(triangleIndex, barycentrics);
-
-	// TODO : 현재 코드에서는 정사각형 텍스처만 고려되어 있음
-	int2 coord = floor(vertex.uv * textureResolution.x);
-	float3 color = albedo.Load(int3(coord, 0)).rgb;
+    SurfaceMaterial material = materials[triangleMaterials[triangleIndex]];
 	
     float3 normal = GetGeometricNormal(triangleIndex);
-    payload.ShadedColorAndHitT = float4(color, RayTCurrent());
+    payload.AlbedoAndHitT = float4(material.albedo.rgb, RayTCurrent());
 	payload.NormalAndHit = float4(normal, 1);
+    payload.Emission = material.emission;
 }

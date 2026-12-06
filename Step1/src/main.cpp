@@ -44,10 +44,12 @@ class DXRApplication
 {
 public:
 	
-	void Init(ConfigInfo &config) 
-	{		
+	void Init(ConfigInfo& config)
+	{
+		renderConfig = config;
+		resources.renderCBData.seed = config.seed;
 		// Create a new window
-		HRESULT hr = Window::Create(config.width, config.height, config.instance, window, L"Introduction to DirectX Raytracing (DXR)");
+		HRESULT hr = Window::Create(config.width, config.height, config.instance, window, L"Arpeggi - Step1 - BSDF Direct");
 		Utils::Validate(hr, L"Error: failed to create window!");
 
 		d3d.width = config.width;
@@ -64,7 +66,7 @@ public:
 		D3D12::Create_Device(d3d);
 		D3D12::Create_Command_Queue(d3d);
 		D3D12::Create_Command_Allocator(d3d);
-		D3D12::Create_Fence(d3d);		
+		D3D12::Create_Fence(d3d);
 		D3D12::Create_SwapChain(d3d, window);
 		D3D12::Create_CommandList(d3d);
 		D3D12::Reset_CommandList(d3d);
@@ -74,15 +76,15 @@ public:
 		D3DResources::Create_BackBuffer_RTV(d3d, resources);
 		D3DResources::Create_Vertex_Buffer(d3d, resources, model);
 		D3DResources::Create_Index_Buffer(d3d, resources, model);
-		D3DResources::Create_Texture(d3d, resources, material);
 		D3DResources::Create_View_CB(d3d, resources);
-		D3DResources::Create_Material_CB(d3d, resources, material);
-		
+		D3DResources::Create_Render_CB(d3d, resources);
+		D3DResources::Create_Surface_Materials(d3d, resources, model);
+
 		// Create DXR specific resources
 		DXR::Create_Bottom_Level_AS(d3d, dxr, resources, model);
 		DXR::Create_Top_Level_AS(d3d, dxr, resources);
 		DXR::Create_DXR_Output(d3d, resources);
-		DXR::Create_Descriptor_Heaps(d3d, dxr, resources, model);	
+		DXR::Create_Descriptor_Heaps(d3d, dxr, resources, model);
 		DXR::Create_RayGen_Program(d3d, dxr, shaderCompiler);
 		DXR::Create_Miss_Program(d3d, dxr, shaderCompiler);
 		DXR::Create_Closest_Hit_Program(d3d, dxr, shaderCompiler);
@@ -100,14 +102,35 @@ public:
 	void Update() 
 	{
 		D3DResources::Update_View_CB(d3d, resources);
+		D3DResources::Update_Render_CB(resources);
 	}
 
-	void Render() 
-	{		
+	void Render()
+	{
+		if (resources.sampleCount >= renderConfig.samples)
+		{
+			// Keep the completed image visible while processing normal window messages.
+			Sleep(16);
+			return;
+		}
 		DXR::Build_Command_List(d3d, dxr, resources);
 		D3D12::Present(d3d);
 		D3D12::MoveToNextFrame(d3d);
 		D3D12::Reset_CommandList(d3d);
+		++resources.sampleCount;
+		if (resources.sampleCount == renderConfig.samples)
+		{
+			DXR::Save_Accumulation(d3d, resources, renderConfig.output);
+			OutputDebugStringA("Linear float image saved. Rendering complete.\n");
+		}
+		else if (resources.sampleCount == 1 || resources.sampleCount == 4
+			|| resources.sampleCount == 16 || resources.sampleCount == 64)
+		{
+			const size_t dot = renderConfig.output.find_last_of('.');
+			const std::string prefix = renderConfig.output.substr(0, dot);
+			DXR::Save_Accumulation(d3d, resources,
+				prefix + "_spp" + std::to_string(resources.sampleCount) + ".pfm");
+		}
 	}
 
 	void Cleanup() 
@@ -124,6 +147,7 @@ public:
 	}
 	
 private:
+	ConfigInfo renderConfig;
 	HWND window;
 	Model model;
 	Material material;

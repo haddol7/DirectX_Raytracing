@@ -29,10 +29,17 @@
 
 struct HitInfo
 {
-	float4 ShadedColorAndHitT;
+    float4 AlbedoAndHitT;
+    float4 Emission;
 
 	// w : 0 - miss, 1 - hit
 	float4 NormalAndHit;
+};
+
+struct SurfaceMaterial
+{
+    float4 albedo;
+    float4 emission;
 };
 
 struct Attributes 
@@ -49,19 +56,25 @@ cbuffer ViewCB : register(b0)
 	float2 resolution;
 };
 
-cbuffer MaterialCB : register(b1)
+cbuffer RenderCB : register(b1)
 {
-	float4 textureResolution;
+    uint sampleIndex;
+    uint randomSeed;
+    float rayEpsilon;
+    float rayTMin;
 };
 
 // ---[ Resources ]---
 
 RWTexture2D<float4> RTOutput				: register(u0);
+RWTexture2D<float4> Accumulation			: register(u1);
 RaytracingAccelerationStructure SceneBVH	: register(t0);
 
 ByteAddressBuffer indices					: register(t1);
 ByteAddressBuffer vertices					: register(t2);
-Texture2D<float4> albedo					: register(t3);
+
+StructuredBuffer<SurfaceMaterial> materials	: register(t3);
+StructuredBuffer<uint> triangleMaterials	: register(t4);
 
 // ---[ Helper Functions ]---
 
@@ -103,9 +116,9 @@ float3 GetGeometricNormal(uint triangleIndex)
 HitInfo MakeEmptyHit()
 {
     HitInfo result;
-    result.ShadedColorAndHitT = float4(0, 0, 0, -1);
-
+    result.AlbedoAndHitT = float4(0, 0, 0, -1);
 	result.NormalAndHit = float4(0, 0, 0, 0);
+    result.Emission = float4(0, 0, 0, 0);
     return result;
 }
 

@@ -1,0 +1,1111 @@
+# Static diffuse approximation; original material data is in conversion-input.json
+newmtl surface_000
+Kd 0.06656061 0.05402199 0.04324928
+Ke 0 0 0
+d 1
+illum 1
+
+newmtl surface_001
+Kd 0.06656061 0.05402199 0.04324928
+Ke 0 0 0
+d 1
+illum 1
+
+newmtl surface_002
+Kd 0.06656061 0.05402199 0.04324928
+Ke 0 0 0
+d 1
+illum 1
+
+newmtl surface_003
+Kd 0.06656061 0.05402199 0.04324928
+Ke 0 0 0
+d 1
+illum 1
+
+newmtl surface_004
+Kd 0.06995384 0.05779931 0.04616645
+Ke 0 0 0
+d 1
+illum 1
+
+newmtl surface_005
+Kd 0.06594896 0.05419142 0.04299903
+Ke 0 0 0
+d 1
+illum 1
+
+newmtl surface_006
+Kd 0.06594896 0.05419142 0.04299903
+Ke 0 0 0
+d 1
+illum 1
+
+newmtl surface_007
+Kd 0.06594896 0.05419142 0.04299903
+Ke 0 0 0
+d 1
+illum 1
+
+newmtl surface_008
+Kd 0.06656061 0.05402199 0.04324928
+Ke 0 0 0
+d 1
+illum 1
+
+newmtl surface_009
+Kd 0.06789438 0.05490094 0.04389345
+Ke 0 0 0
+d 1
+illum 1
+
+newmtl surface_010
+Kd 0.02028856 0.00972122 0.00699541
+Ke 0 0 0
+d 1
+illum 1
+
+newmtl surface_011
+Kd 0.06995384 0.05779931 0.04616645
+Ke 0 0 0
+d 1
+illum 1
+
+newmtl surface_012
+Kd 0.06594896 0.05419142 0.04299903
+Ke 0 0 0
+d 1
+illum 1
+
+newmtl surface_013
+Kd 0.06594896 0.05419142 0.04299903
+Ke 0 0 0
+d 1
+illum 1
+
+newmtl surface_014
+Kd 0.06656061 0.05402199 0.04324928
+Ke 0 0 0
+d 1
+illum 1
+
+newmtl surface_015
+Kd 0.06789438 0.05490094 0.04389345
+Ke 0 0 0
+d 1
+illum 1
+
+newmtl surface_016
+Kd 0.06995384 0.05779931 0.04616645
+Ke 0 0 0
+d 1
+illum 1
+
+newmtl surface_017
+Kd 0.06594896 0.05419142 0.04299903
+Ke 0 0 0
+d 1
+illum 1
+
+newmtl surface_018
+Kd 0.06594896 0.05419142 0.04299903
+Ke 0 0 0
+d 1
+illum 1
+
+newmtl surface_019
+Kd 0.06656061 0.05402199 0.04324928
+Ke 0 0 0
+d 1
+illum 1
+
+newmtl surface_020
+Kd 0.06789438 0.05490094 0.04389345
+Ke 0 0 0
+d 1
+illum 1
+
+newmtl surface_021
+Kd 0.06995384 0.05779931 0.04616645
+Ke 0 0 0
+d 1
+illum 1
+
+newmtl surface_022
+Kd 0.06594896 0.05419142 0.04299903
+Ke 0 0 0
+d 1
+illum 1
+
+newmtl surface_023
+Kd 0.06594896 0.05419142 0.04299903
+Ke 0 0 0
+d 1
+illum 1
+
+newmtl surface_024
+Kd 0.06656061 0.05402199 0.04324928
+Ke 0 0 0
+d 1
+illum 1
+
+newmtl surface_025
+Kd 0.06789438 0.05490094 0.04389345
+Ke 0 0 0
+d 1
+illum 1
+
+newmtl surface_026
+Kd 0.00279146 0.00222511 0.00130509
+Ke 0 0 0
+d 1
+illum 1
+
+newmtl surface_027
+Kd 0.09498017 0.08803438 0.08249999
+Ke 0 0 0
+d 1
+illum 1
+
+newmtl surface_028
+Kd 0.09526964 0.08810134 0.08276048
+Ke 0 0 0
+d 1
+illum 1
+
+newmtl surface_029
+Kd 0.13014713 0.13008915 0.12317170
+Ke 0 0 0
+d 1
+illum 1
+
+newmtl surface_030
+Kd 0.21942429 0.14679355 0.05934085
+Ke 0 0 0
+d 1
+illum 1
+
+newmtl surface_031
+Kd 0.05136121 0.10297465 0.01284134
+Ke 0 0 0
+d 1
+illum 1
+
+newmtl surface_032
+Kd 0.03290915 0.06254823 0.00842465
+Ke 0 0 0
+d 1
+illum 1
+
+newmtl surface_033
+Kd 0.03520914 0.06974699 0.01176644
+Ke 0 0 0
+d 1
+illum 1
+
+newmtl surface_034
+Kd 0.09498017 0.08803438 0.08249999
+Ke 0 0 0
+d 1
+illum 1
+
+newmtl surface_035
+Kd 0.09526964 0.08810134 0.08276048
+Ke 0 0 0
+d 1
+illum 1
+
+newmtl surface_036
+Kd 0.13014713 0.13008915 0.12317170
+Ke 0 0 0
+d 1
+illum 1
+
+newmtl surface_037
+Kd 0.21942429 0.14679355 0.05934085
+Ke 0 0 0
+d 1
+illum 1
+
+newmtl surface_038
+Kd 0.05136121 0.10297465 0.01284134
+Ke 0 0 0
+d 1
+illum 1
+
+newmtl surface_039
+Kd 0.03290915 0.06254823 0.00842465
+Ke 0 0 0
+d 1
+illum 1
+
+newmtl surface_040
+Kd 0.03520914 0.06974699 0.01176644
+Ke 0 0 0
+d 1
+illum 1
+
+newmtl surface_041
+Kd 0.10048151 0.11928019 0.13998489
+Ke 0 0 0
+d 1
+illum 1
+
+newmtl surface_042
+Kd 0.09498017 0.08803438 0.08249999
+Ke 0 0 0
+d 1
+illum 1
+
+newmtl surface_043
+Kd 0.09526964 0.08810134 0.08276048
+Ke 0 0 0
+d 1
+illum 1
+
+newmtl surface_044
+Kd 0.13014713 0.13008915 0.12317170
+Ke 0 0 0
+d 1
+illum 1
+
+newmtl surface_045
+Kd 0.21942429 0.14679355 0.05934085
+Ke 0 0 0
+d 1
+illum 1
+
+newmtl surface_046
+Kd 0.05129750 0.10278317 0.01284394
+Ke 0 0 0
+d 1
+illum 1
+
+newmtl surface_047
+Kd 0.03286185 0.06244530 0.00843189
+Ke 0 0 0
+d 1
+illum 1
+
+newmtl surface_048
+Kd 0.03515834 0.06961519 0.01176167
+Ke 0 0 0
+d 1
+illum 1
+
+newmtl surface_049
+Kd 0.09080097 0.06055943 0.02861333
+Ke 0 0 0
+d 1
+illum 1
+
+newmtl surface_050
+Kd 0.15138054 0.08906175 0.02956015
+Ke 0 0 0
+d 1
+illum 1
+
+newmtl surface_051
+Kd 0.13310311 0.06571188 0.00844480
+Ke 0 0 0
+d 1
+illum 1
+
+newmtl surface_052
+Kd 0.12330016 0.06243806 0.00812890
+Ke 0 0 0
+d 1
+illum 1
+
+newmtl surface_053
+Kd 0.04641999 0.04093989 0.03327463
+Ke 0 0 0
+d 1
+illum 1
+
+newmtl surface_054
+Kd 0.15138054 0.08906175 0.02956015
+Ke 0 0 0
+d 1
+illum 1
+
+newmtl surface_055
+Kd 0.13310311 0.06571188 0.00844480
+Ke 0 0 0
+d 1
+illum 1
+
+newmtl surface_056
+Kd 0.12330016 0.06243806 0.00812890
+Ke 0 0 0
+d 1
+illum 1
+
+newmtl surface_057
+Kd 0.04908097 0.09371840 0.02300919
+Ke 0 0 0
+d 1
+illum 1
+
+newmtl surface_058
+Kd 0.08266155 0.09458971 0.01942866
+Ke 0 0 0
+d 1
+illum 1
+
+newmtl surface_059
+Kd 0.08858205 0.10856536 0.02501442
+Ke 0 0 0
+d 1
+illum 1
+
+newmtl surface_060
+Kd 0.06973500 0.11847543 0.02325015
+Ke 0 0 0
+d 1
+illum 1
+
+newmtl surface_061
+Kd 0.03664401 0.08434449 0.01360956
+Ke 0 0 0
+d 1
+illum 1
+
+newmtl surface_062
+Kd 0.04641999 0.04093989 0.03327463
+Ke 0 0 0
+d 1
+illum 1
+
+newmtl surface_063
+Kd 0.05012320 0.04539456 0.02534287
+Ke 0 0 0
+d 1
+illum 1
+
+newmtl surface_064
+Kd 0.19732199 0.16356081 0.09367641
+Ke 0 0 0
+d 1
+illum 1
+
+newmtl surface_065
+Kd 0.18539669 0.26773713 0.05137054
+Ke 0 0 0
+d 1
+illum 1
+
+newmtl surface_066
+Kd 0.02490589 0.05104040 0.01377717
+Ke 0 0 0
+d 1
+illum 1
+
+newmtl surface_067
+Kd 0.01641557 0.02907519 0.00791787
+Ke 0 0 0
+d 1
+illum 1
+
+newmtl surface_068
+Kd 0.00279146 0.00222511 0.00130509
+Ke 0 0 0
+d 1
+illum 1
+
+newmtl surface_069
+Kd 0.03745773 0.06096475 0.00451241
+Ke 0 0 0
+d 1
+illum 1
+
+newmtl surface_070
+Kd 0.03191035 0.05266027 0.01104009
+Ke 0 0 0
+d 1
+illum 1
+
+newmtl surface_071
+Kd 0.02170755 0.03542882 0.00799052
+Ke 0 0 0
+d 1
+illum 1
+
+newmtl surface_072
+Kd 0.30412602 0.24199608 0.02471640
+Ke 0 0 0
+d 1
+illum 1
+
+newmtl surface_073
+Kd 0.12801918 0.14170579 0.04994395
+Ke 0 0 0
+d 1
+illum 1
+
+newmtl surface_074
+Kd 0.17165396 0.18021766 0.17331777
+Ke 0 0 0
+d 1
+illum 1
+
+newmtl surface_075
+Kd 0.15078133 0.16105392 0.15558382
+Ke 0 0 0
+d 1
+illum 1
+
+newmtl surface_076
+Kd 0.17460424 0.18652826 0.18288534
+Ke 0 0 0
+d 1
+illum 1
+
+newmtl surface_077
+Kd 0.15355548 0.16380658 0.15984691
+Ke 0 0 0
+d 1
+illum 1
+
+newmtl surface_078
+Kd 0.05545208 0.05316931 0.01932752
+Ke 0 0 0
+d 1
+illum 1
+
+newmtl surface_079
+Kd 0.05545208 0.05316931 0.01932752
+Ke 0 0 0
+d 1
+illum 1
+
+newmtl surface_080
+Kd 0.05563943 0.07295572 0.01722462
+Ke 0 0 0
+d 1
+illum 1
+
+newmtl surface_081
+Kd 0.24085686 0.15487428 0.08974537
+Ke 0 0 0
+d 1
+illum 1
+
+newmtl surface_082
+Kd 0.24085686 0.15487428 0.08974537
+Ke 0 0 0
+d 1
+illum 1
+
+newmtl surface_083
+Kd 0.24085686 0.15487428 0.08974537
+Ke 0 0 0
+d 1
+illum 1
+
+newmtl surface_084
+Kd 0.24085686 0.15487428 0.08974537
+Ke 0 0 0
+d 1
+illum 1
+
+newmtl surface_085
+Kd 0.24085686 0.15487428 0.08974537
+Ke 0 0 0
+d 1
+illum 1
+
+newmtl surface_086
+Kd 0.24085686 0.15487428 0.08974537
+Ke 0 0 0
+d 1
+illum 1
+
+newmtl surface_087
+Kd 0.03745773 0.06096475 0.00451241
+Ke 0 0 0
+d 1
+illum 1
+
+newmtl surface_088
+Kd 0.03191035 0.05266027 0.01104009
+Ke 0 0 0
+d 1
+illum 1
+
+newmtl surface_089
+Kd 0.02170755 0.03542882 0.00799052
+Ke 0 0 0
+d 1
+illum 1
+
+newmtl surface_090
+Kd 0.04486996 0.03961981 0.02844601
+Ke 0 0 0
+d 1
+illum 1
+
+newmtl surface_091
+Kd 0.00279146 0.00222511 0.00130509
+Ke 0 0 0
+d 1
+illum 1
+
+newmtl surface_092
+Kd 0.00279146 0.00222511 0.00130509
+Ke 0 0 0
+d 1
+illum 1
+
+newmtl surface_093
+Kd 0.25000000 0.30000000 0.20000000
+Ke 0 0 0
+d 1
+illum 1
+
+newmtl surface_094
+Kd 0.30621581 0.31714059 0.29234336
+Ke 0 0 0
+d 1
+illum 1
+
+newmtl surface_095
+Kd 0.20556082 0.20573766 0.19664083
+Ke 0 0 0
+d 1
+illum 1
+
+newmtl surface_096
+Kd 0.20556082 0.20573766 0.19664083
+Ke 0 0 0
+d 1
+illum 1
+
+newmtl surface_097
+Kd 0.30621581 0.31714059 0.29234336
+Ke 0 0 0
+d 1
+illum 1
+
+newmtl surface_098
+Kd 0.30621581 0.31714059 0.29234336
+Ke 0 0 0
+d 1
+illum 1
+
+newmtl surface_099
+Kd 0.06828016 0.05033743 0.03117695
+Ke 0 0 0
+d 1
+illum 1
+
+newmtl surface_100
+Kd 0.04210807 0.08069935 0.00460304
+Ke 0 0 0
+d 1
+illum 1
+
+newmtl surface_101
+Kd 0.04317422 0.07034215 0.01071601
+Ke 0 0 0
+d 1
+illum 1
+
+newmtl surface_102
+Kd 0.04007666 0.08221122 0.00483910
+Ke 0 0 0
+d 1
+illum 1
+
+newmtl surface_103
+Kd 0.12243393 0.09340327 0.05788721
+Ke 0 0 0
+d 1
+illum 1
+
+newmtl surface_104
+Kd 0.12243393 0.09340327 0.05788721
+Ke 0 0 0
+d 1
+illum 1
+
+newmtl surface_105
+Kd 0.09425410 0.07271299 0.03022394
+Ke 0 0 0
+d 1
+illum 1
+
+newmtl surface_106
+Kd 0.05741270 0.09912926 0.03059681
+Ke 0 0 0
+d 1
+illum 1
+
+newmtl surface_107
+Kd 0.06203124 0.08915587 0.03019396
+Ke 0 0 0
+d 1
+illum 1
+
+newmtl surface_108
+Kd 0.12243393 0.09340327 0.05788721
+Ke 0 0 0
+d 1
+illum 1
+
+newmtl surface_109
+Kd 0.14533871 0.12461751 0.08399588
+Ke 0 0 0
+d 1
+illum 1
+
+newmtl surface_110
+Kd 0.16417048 0.12524839 0.07731764
+Ke 0 0 0
+d 1
+illum 1
+
+newmtl surface_111
+Kd 0.04121733 0.10736365 0.00990572
+Ke 0 0 0
+d 1
+illum 1
+
+newmtl surface_112
+Kd 0.22319353 0.17247691 0.03317004
+Ke 0 0 0
+d 1
+illum 1
+
+newmtl surface_113
+Kd 0.32447967 0.12173929 0.00428674
+Ke 0 0 0
+d 1
+illum 1
+
+newmtl surface_114
+Kd 0.07025212 0.11724868 0.00742094
+Ke 0 0 0
+d 1
+illum 1
+
+newmtl surface_115
+Kd 0.07557516 0.10400622 0.04005717
+Ke 0 0 0
+d 1
+illum 1
+
+newmtl surface_116
+Kd 0.06166099 0.08404886 0.03238836
+Ke 0 0 0
+d 1
+illum 1
+
+newmtl surface_117
+Kd 0.30412602 0.24199608 0.02471640
+Ke 0 0 0
+d 1
+illum 1
+
+newmtl surface_118
+Kd 0.12801918 0.14170579 0.04994395
+Ke 0 0 0
+d 1
+illum 1
+
+newmtl surface_119
+Kd 0.34758254 0.36534957 0.35115693
+Ke 0 0 0
+d 1
+illum 1
+
+newmtl surface_120
+Kd 0.32887665 0.35186839 0.33969626
+Ke 0 0 0
+d 1
+illum 1
+
+newmtl surface_121
+Kd 0.33903074 0.36272804 0.35555184
+Ke 0 0 0
+d 1
+illum 1
+
+newmtl surface_122
+Kd 0.32190354 0.34390516 0.33551101
+Ke 0 0 0
+d 1
+illum 1
+
+newmtl surface_123
+Kd 0.05995450 0.08589104 0.01209606
+Ke 0 0 0
+d 1
+illum 1
+
+newmtl surface_124
+Kd 0.15830156 0.13282219 0.05956335
+Ke 0 0 0
+d 1
+illum 1
+
+newmtl surface_125
+Kd 0.05684410 0.08455771 0.00922410
+Ke 0 0 0
+d 1
+illum 1
+
+newmtl surface_126
+Kd 0.05995450 0.08589104 0.01209606
+Ke 0 0 0
+d 1
+illum 1
+
+newmtl surface_127
+Kd 0.11014049 0.10840568 0.05011606
+Ke 0 0 0
+d 1
+illum 1
+
+newmtl surface_128
+Kd 0.11014049 0.10840568 0.05011606
+Ke 0 0 0
+d 1
+illum 1
+
+newmtl surface_129
+Kd 0.14334488 0.17175413 0.06392312
+Ke 0 0 0
+d 1
+illum 1
+
+newmtl surface_130
+Kd 0.24085686 0.15487428 0.08974537
+Ke 0 0 0
+d 1
+illum 1
+
+newmtl surface_131
+Kd 0.24085686 0.15487428 0.08974537
+Ke 0 0 0
+d 1
+illum 1
+
+newmtl surface_132
+Kd 0.24085686 0.15487428 0.08974537
+Ke 0 0 0
+d 1
+illum 1
+
+newmtl surface_133
+Kd 0.14654311 0.18968493 0.04710965
+Ke 0 0 0
+d 1
+illum 1
+
+newmtl surface_134
+Kd 0.06861986 0.09287748 0.02710223
+Ke 0 0 0
+d 1
+illum 1
+
+newmtl surface_135
+Kd 0.10553874 0.13897006 0.03908076
+Ke 0 0 0
+d 1
+illum 1
+
+newmtl surface_136
+Kd 0.13777948 0.10742460 0.03888022
+Ke 0 0 0
+d 1
+illum 1
+
+newmtl surface_137
+Kd 0.17022901 0.13389330 0.04883347
+Ke 0 0 0
+d 1
+illum 1
+
+newmtl surface_138
+Kd 0.24044249 0.19160327 0.07201720
+Ke 0 0 0
+d 1
+illum 1
+
+newmtl surface_139
+Kd 0.19174076 0.09946195 0.25020367
+Ke 0 0 0
+d 1
+illum 1
+
+newmtl surface_140
+Kd 0.16460700 0.21002764 0.03241340
+Ke 0 0 0
+d 1
+illum 1
+
+newmtl surface_141
+Kd 0.05995450 0.08589104 0.01209606
+Ke 0 0 0
+d 1
+illum 1
+
+newmtl surface_142
+Kd 0.28896371 0.25249218 0.07790680
+Ke 0 0 0
+d 1
+illum 1
+
+newmtl surface_143
+Kd 0.41237721 0.32906894 0.11638676
+Ke 0 0 0
+d 1
+illum 1
+
+newmtl surface_144
+Kd 0.05121178 0.08835698 0.07507770
+Ke 0 0 0
+d 1
+illum 1
+
+newmtl surface_145
+Kd 0.11129557 0.19125510 0.16921297
+Ke 0 0 0
+d 1
+illum 1
+
+newmtl surface_146
+Kd 0.07714006 0.14100621 0.12320428
+Ke 0 0 0
+d 1
+illum 1
+
+newmtl surface_147
+Kd 0.13081517 0.10697668 0.03627822
+Ke 0 0 0
+d 1
+illum 1
+
+newmtl surface_148
+Kd 0.25964098 0.21417536 0.08736092
+Ke 0 0 0
+d 1
+illum 1
+
+newmtl surface_149
+Kd 0.07825381 0.07422633 0.02773004
+Ke 0 0 0
+d 1
+illum 1
+
+newmtl surface_150
+Kd 0.04668110 0.11833155 0.03050621
+Ke 0 0 0
+d 1
+illum 1
+
+newmtl surface_151
+Kd 0.05717330 0.12618250 0.03117731
+Ke 0 0 0
+d 1
+illum 1
+
+newmtl surface_152
+Kd 0.36987703 0.27099813 0.15872528
+Ke 0 0 0
+d 1
+illum 1
+
+newmtl surface_153
+Kd 0.34808736 0.25013111 0.14092757
+Ke 0 0 0
+d 1
+illum 1
+
+newmtl surface_154
+Kd 0.14654311 0.18968493 0.04710965
+Ke 0 0 0
+d 1
+illum 1
+
+newmtl surface_155
+Kd 0.07025212 0.11724868 0.00742094
+Ke 0 0 0
+d 1
+illum 1
+
+newmtl surface_156
+Kd 0.14654311 0.18968493 0.04710965
+Ke 0 0 0
+d 1
+illum 1
+
+newmtl surface_157
+Kd 0.07570162 0.08588262 0.01942655
+Ke 0 0 0
+d 1
+illum 1
+
+newmtl surface_158
+Kd 0.09807423 0.11277466 0.02849440
+Ke 0 0 0
+d 1
+illum 1
+
+newmtl surface_159
+Kd 0.07811800 0.08828987 0.01815964
+Ke 0 0 0
+d 1
+illum 1
+
+newmtl surface_160
+Kd 0.04668110 0.11833155 0.03050621
+Ke 0 0 0
+d 1
+illum 1
+
+newmtl surface_161
+Kd 0.05717330 0.12618250 0.03117731
+Ke 0 0 0
+d 1
+illum 1
+
+newmtl surface_162
+Kd 0.28641290 0.18414646 0.09248729
+Ke 0 0 0
+d 1
+illum 1
+
+newmtl surface_163
+Kd 0.31284987 0.19998996 0.10071688
+Ke 0 0 0
+d 1
+illum 1
+
+newmtl surface_164
+Kd 0.14334488 0.17175413 0.06392312
+Ke 0 0 0
+d 1
+illum 1
+
+newmtl surface_165
+Kd 0.11014049 0.10840568 0.05011606
+Ke 0 0 0
+d 1
+illum 1
+
+newmtl surface_166
+Kd 0.05995450 0.08589104 0.01209606
+Ke 0 0 0
+d 1
+illum 1
+
+newmtl surface_167
+Kd 0.06274964 0.08484398 0.01475998
+Ke 0 0 0
+d 1
+illum 1
+
+newmtl surface_168
+Kd 0.14334488 0.17175413 0.06392312
+Ke 0 0 0
+d 1
+illum 1
+
+newmtl surface_169
+Kd 0.11014049 0.10840568 0.05011606
+Ke 0 0 0
+d 1
+illum 1
+
+newmtl surface_170
+Kd 0.05995450 0.08589104 0.01209606
+Ke 0 0 0
+d 1
+illum 1
+
+newmtl surface_171
+Kd 0.05995450 0.08589104 0.01209606
+Ke 0 0 0
+d 1
+illum 1
+
+newmtl surface_172
+Kd 0.05995450 0.08589104 0.01209606
+Ke 0 0 0
+d 1
+illum 1
+
+newmtl surface_173
+Kd 0.11014049 0.10840568 0.05011606
+Ke 0 0 0
+d 1
+illum 1
+
+newmtl surface_174
+Kd 0.11014049 0.10840568 0.05011606
+Ke 0 0 0
+d 1
+illum 1
+
+newmtl surface_175
+Kd 0.14334488 0.17175413 0.06392312
+Ke 0 0 0
+d 1
+illum 1
+
+newmtl surface_176
+Kd 0.24085686 0.15487428 0.08974537
+Ke 0 0 0
+d 1
+illum 1
+
+newmtl surface_177
+Kd 0.24085686 0.15487428 0.08974537
+Ke 0 0 0
+d 1
+illum 1
+
+newmtl surface_178
+Kd 0.07025212 0.11724868 0.00742094
+Ke 0 0 0
+d 1
+illum 1
+
+newmtl surface_179
+Kd 0.07025212 0.11724868 0.00742094
+Ke 0 0 0
+d 1
+illum 1
+
+newmtl surface_180
+Kd 0.15689795 0.14679212 0.02997165
+Ke 0 0 0
+d 1
+illum 1
+
+newmtl surface_181
+Kd 0.14814110 0.14431708 0.04545093
+Ke 0 0 0
+d 1
+illum 1
+
+newmtl surface_182
+Kd 0.07025212 0.11724868 0.00742094
+Ke 0 0 0
+d 1
+illum 1
+
+newmtl surface_183
+Kd 0.07025212 0.11724868 0.00742094
+Ke 0 0 0
+d 1
+illum 1
+
+newmtl surface_184
+Kd 0.05995450 0.08589104 0.01209606
+Ke 0 0 0
+d 1
+illum 1
+
