@@ -1,0 +1,146 @@
+﻿<Project xmlns="http://schemas.microsoft.com/developer/msbuild/2003" ToolsVersion="4.0">
+  <ItemGroup>
+    <Filter Include="Include" />
+    <Filter Include="Include\thirdparty" />
+    <Filter Include="Include\thirdparty\dxc" />
+    <Filter Include="Shaders" />
+    <Filter Include="Source" />
+    <Filter Include="assets" />
+    <Filter Include="materials" />
+    <Filter Include="models" />
+    <Filter Include="textures" />
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="src\Graphics.cpp">
+      <Filter>Source</Filter>
+    </ClCompile>
+    <ClCompile Include="src\main.cpp">
+      <Filter>Source</Filter>
+    </ClCompile>
+    <ClCompile Include="src\Utils.cpp">
+      <Filter>Source</Filter>
+    </ClCompile>
+    <ClCompile Include="src\Window.cpp">
+      <Filter>Source</Filter>
+    </ClCompile>
+    <FxCompile Include="shaders\ClosestHit.hlsl">
+      <Filter>Shaders</Filter>
+    </FxCompile>
+    <FxCompile Include="shaders\Common.hlsl">
+      <Filter>Shaders</Filter>
+    </FxCompile>
+    <FxCompile Include="shaders\Miss.hlsl">
+      <Filter>Shaders</Filter>
+    </FxCompile>
+    <FxCompile Include="shaders\RayGen.hlsl">
+      <Filter>Shaders</Filter>
+    </FxCompile>
+    <ClInclude Include="include\Common.h">
+      <Filter>Include</Filter>
+    </ClInclude>
+    <ClInclude Include="include\Graphics.h">
+      <Filter>Include</Filter>
+    </ClInclude>
+    <ClInclude Include="include\Structures.h">
+      <Filter>Include</Filter>
+    </ClInclude>
+    <ClInclude Include="include\thirdparty\dxc\dxcapi.h">
+      <Filter>Include\thirdparty\dxc</Filter>
+    </ClInclude>
+    <ClInclude Include="include\thirdparty\dxc\dxcapi.use.h">
+      <Filter>Include\thirdparty\dxc</Filter>
+    </ClInclude>
+    <ClInclude Include="include\thirdparty\stb_image.h">
+      <Filter>Include\thirdparty</Filter>
+    </ClInclude>
+    <ClInclude Include="include\thirdparty\tiny_obj_loader.h">
+      <Filter>Include\thirdparty</Filter>
+    </ClInclude>
+    <ClInclude Include="include\Utils.h">
+      <Filter>Include</Filter>
+    </ClInclude>
+    <ClInclude Include="include\Window.h">
+      <Filter>Include</Filter>
+    </ClInclude>
+    <Text Include="..\LICENSES.txt" />
+    <None Include="shaders\SurfaceInteraction.hlsl">
+      <Filter>Shaders</Filter>
+    </None>
+    <None Include="shaders\Diffuse.hlsl">
+      <Filter>Shaders</Filter>
+    </None>
+    <None Include="shaders\Random.hlsl">
+      <Filter>Shaders</Filter>
+    </None>
+    <None Include="shaders\Scene.hlsl">
+      <Filter>Shaders</Filter>
+    </None>
+    <Text Include="ReferencePT-LICENSE.txt" />
+    <None Include="shaders\Emitter.hlsl">
+      <Filter>Shaders</Filter>
+    </None>
+    <None Include="shaders\Sampling.hlsl">
+      <Filter>Shaders</Filter>
+    </None>
+    <ClCompile Include="src\SceneData.cpp">
+      <Filter>Source</Filter>
+    </ClCompile>
+
+    <ClInclude Include="include\SceneData.h">
+      <Filter>Include</Filter>
+    </ClInclude>
+    <None Include="shaders\Material.hlsl">
+      <Filter>Shaders</Filter>
+    </None>
+
+
+    <None Include="models\cinema.obj">
+      <Filter>models</Filter>
+    </None>
+    <None Include="models\cornell.obj">
+      <Filter>models</Filter>
+    </None>
+    <None Include="models\quad.obj">
+      <Filter>models</Filter>
+    </None>
+    <None Include="materials\cinema.mtl">
+      <Filter>materials</Filter>
+    </None>
+    <None Include="materials\cornell.mtl">
+      <Filter>materials</Filter>
+    </None>
+    <None Include="materials\landscape_preview.mtl">
+      <Filter>materials</Filter>
+    </None>
+    <None Include="materials\quad.mtl">
+      <Filter>materials</Filter>
+    </None>
+    <None Include="textures\cinema.jpg">
+      <Filter>textures</Filter>
+    </None>
+    <None Include="textures\cornell_atlas.png">
+      <Filter>textures</Filter>
+    </None>
+    <None Include="textures\statue.jpg">
+      <Filter>textures</Filter>
+    </None>
+    <None Include="assets\alpha-clear\scene.arp">
+      <Filter>assets</Filter>
+    </None>
+    <None Include="assets\alpha-solid\scene.arp">
+      <Filter>assets</Filter>
+    </None>
+    <None Include="assets\cornell\scene.arp">
+      <Filter>assets</Filter>
+    </None>
+    <None Include="assets\house\scene.arp">
+      <Filter>assets</Filter>
+    </None>
+    <None Include="assets\instances\scene.arp">
+      <Filter>assets</Filter>
+    </None>
+    <None Include="assets\progression\scene.arp">
+      <Filter>assets</Filter>
+    </None>
+  </ItemGroup>
+</Project>

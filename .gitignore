@@ -10,3 +10,6 @@
 
 # Local renderer outputs
 **/results/
+
+# Local scene packages
+/Step4/assets/
